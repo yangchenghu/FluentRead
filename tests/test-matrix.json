@@ -118,6 +118,8 @@
       "tests/configDiff.test.ts",
       "tests/aiRequestTimeout.test.ts",
       "tests/glossary.test.ts",
+      "tests/glossaryPersonal.test.ts",
+      "tests/popupGlossaryPanel.test.ts",
       "tests/glossaryRevisionMemo.test.ts",
       "tests/builtinGlossaries.test.ts",
       "tests/glossaryConfig.test.ts",

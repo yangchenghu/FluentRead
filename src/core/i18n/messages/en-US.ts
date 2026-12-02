@@ -45,6 +45,8 @@ import {inputWritingMessages} from './inputWriting';
 import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 
@@ -61,6 +63,8 @@ export const enUSMessages = {
     ...translationLoadingStylesMessages['en-US'],
     ...documentLandingMessages['en-US'],
     ...popupSponsorMessages['en-US'],
+    ...popupGlossaryMessages['en-US'],
+    ...popupSettingsMessages['en-US'],
     ...freePublicProvidersMessages['en-US'],
     ...interfaceSkinRandomMessages['en-US'],
     "settings.backup.includeContext": "Include vocabulary context",

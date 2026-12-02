@@ -44,6 +44,8 @@ import {inputWritingMessages} from './inputWriting';
 import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 
@@ -60,6 +62,8 @@ export const ruRUMessages = {
     ...translationLoadingStylesMessages['ru-RU'],
     ...documentLandingMessages['ru-RU'],
     ...popupSponsorMessages['ru-RU'],
+    ...popupGlossaryMessages['ru-RU'],
+    ...popupSettingsMessages['ru-RU'],
     ...freePublicProvidersMessages['ru-RU'],
     ...interfaceSkinRandomMessages['ru-RU'],
     "settings.backup.includeContext": "Включить контекст слов",

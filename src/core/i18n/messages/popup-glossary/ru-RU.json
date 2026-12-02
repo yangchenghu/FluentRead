@@ -1,0 +1,10 @@
+{
+  "popup.glossary.title": "Имена собственные",
+  "popup.glossary.open": "Настроить имена собственные",
+  "popup.glossary.back": "Назад",
+  "popup.glossary.enable": "Применять при переводе",
+  "popup.glossary.intro": "Задайте фиксированный перевод. Оставьте поле пустым, чтобы сохранить оригинал, например Claude.",
+  "popup.glossary.sourcePlaceholder": "Claude",
+  "popup.glossary.targetPlaceholder": "Пусто — оставить оригинал",
+  "popup.glossary.hint": "Сначала верните исходный текст страницы, затем переведите снова"
+}

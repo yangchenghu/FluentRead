@@ -2,7 +2,7 @@
  * @file scripts/testing/wxt-vite-helpers.ts
  * 文件职责：封装 WXT 各入口组的 Vite/Rolldown 构建插件注入、按组插件裁剪、原生 transform 过滤与分块策略。
  * 主要内容：
- * - 提供非后台远程配置存储、未使用 @ai-sdk/gateway 桩、受限子 frame 正文提取/站点规则替代及按入口裁剪中文目录插件；
+ * - 提供非后台远程配置存储、未使用 @ai-sdk/gateway 桩、生产 content/background 正文提取空实现/站点规则替代及按入口裁剪中文目录插件；
  * - 提供按入口组裁剪无关 Vite 插件与挂接 Rolldown 原生 transform 过滤器的优化钩子；
  * - 提供模块 Worker 分组与扩展 UI 页面共享 chunk 拆分函数。
  * 模块边界：纯构建期 Vite/Rolldown 配置变换函数，不涉及浏览器清单、归档压缩或运行时状态。
@@ -143,8 +143,8 @@ export function extendRemoteConfigBuildConfig(
 }
 
 /**
- * 受限子 frame 内容脚本（嵌入播放器、受限评论/文档 frame、网易邮箱正文 frame）仅需已清洗的脱离 DOM 文本作为上下文，
- * 不必各自内联 Defuddle + Turndown + MathML-to-LaTeX 正文提取器；顶层网页与扩展页仍保留完整提取器。
+ * 精简版生产入口（全文翻译 content / background）只需要已清洗的脱离 DOM 文本作为上下文，
+ * 不必内联 Defuddle + Turndown + MathML-to-LaTeX；单元测试仍直接导入完整 readableExtractor。
  */
 export function subframePageContextBuildPlugin(projectRoot = PROJECT_ROOT) {
     const extractorModule = /[\\/]src[\\/]services[\\/]translation[\\/]context[\\/]readableExtractor(?:\.ts)?$/u;
@@ -168,8 +168,10 @@ export function extendSubframePageContextBuildConfig(
     entrypoints: readonly {type: string; name?: string}[],
     viteConfig: {plugins?: unknown[]},
 ): void {
-    if (entrypoints.length === 0 || !entrypoints.every((entrypoint) =>
-        entrypoint.type === 'content-script' && typeof entrypoint.name === 'string' && SUBFRAME_CONTENT_SCRIPT_NAMES.has(entrypoint.name))) return;
+    if (entrypoints.length === 0 || isAllBridgesOrWorklet(entrypoints)) return;
+    const usesPageContext = entrypoints.every((entrypoint) =>
+        entrypoint.type === 'content-script' || entrypoint.type === 'background');
+    if (!usesPageContext) return;
     viteConfig.plugins = [...(viteConfig.plugins ?? []), subframePageContextBuildPlugin()];
 }
 
@@ -307,6 +309,7 @@ export function pruneEntrypointVitePlugins(
     }
     if (allContentScripts || allBridgesOrWorklet) {
         for (const name of NON_CONTENT_SCRIPT_PLUGIN_NAMES) removed.add(name);
+        removed.add('fluentread-defuddle-entity-decoder');
     }
     if (allSubframeContentScripts || allBridgesOrWorklet) {
         removed.add('fluentread-defuddle-entity-decoder');

@@ -103,7 +103,7 @@ export function normalizeAppearanceAndReadingConfig(normalized: Config, source: 
     normalized.interfaceVisibility = normalizeInterfaceVisibility(source.interfaceVisibility);
     normalized.popupModuleOrder = normalizePopupModuleOrder(source.popupModuleOrder);
     normalized.translationSidepanelScope = source.translationSidepanelScope === 'window' ? 'window' : 'tab';
-    normalized.toolbarClickAction = source.toolbarClickAction === 'translate' ? 'translate' : 'popup';
+    normalized.toolbarClickAction = 'translate';
     normalized.popupQuickFeatureOrder = normalizePopupQuickFeatureOrder(source.popupQuickFeatureOrder);
     normalized.popupQuickFeatureVisibility = normalizePopupQuickFeatureVisibility(source.popupQuickFeatureVisibility);
 

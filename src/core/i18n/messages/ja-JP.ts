@@ -44,6 +44,8 @@ import {inputWritingMessages} from './inputWriting';
 import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 
@@ -60,6 +62,8 @@ export const jaJPMessages = {
     ...translationLoadingStylesMessages['ja-JP'],
     ...documentLandingMessages['ja-JP'],
     ...popupSponsorMessages['ja-JP'],
+    ...popupGlossaryMessages['ja-JP'],
+    ...popupSettingsMessages['ja-JP'],
     ...freePublicProvidersMessages['ja-JP'],
     ...interfaceSkinRandomMessages['ja-JP'],
     "settings.backup.includeContext": "単語の文脈を含める",

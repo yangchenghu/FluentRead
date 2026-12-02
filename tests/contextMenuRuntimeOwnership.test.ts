@@ -47,7 +47,7 @@ describe('右键菜单原生写入的异步归属', () => {
     it.each([2, 3])('一键翻译的面板入口独立于网页右键菜单和总开关，manifest %s 使用对应上下文', async version => {
         Object.assign(state.config, {toolbarClickAction: 'translate', contextMenuEnabled: false, on: false});
         api.runtime.getManifest = () => ({manifest_version: version});await install();await settle();
-        expect(api.contextMenus.create).toHaveBeenCalledExactlyOnceWith({id: 'fluentread-toolbar-quick-panel', title: '打开快捷面板', contexts: [version === 3 ? 'action' : 'browser_action']});
+        expect(api.contextMenus.create).toHaveBeenCalledExactlyOnceWith({id: 'fluentread-toolbar-quick-panel', title: '设置', contexts: [version === 3 ? 'action' : 'browser_action']});
         const click = api.contextMenus.onClicked.addListener.mock.calls[0][0];
         click({menuItemId: 'fluentread-toolbar-quick-panel'}, {id: 9});await settle();
         expect(api.tabs.create).toHaveBeenCalledExactlyOnceWith({url: 'chrome-extension://fixture/popup.html?sourceTabId=9'});
@@ -65,7 +65,7 @@ describe('右键菜单原生写入的异步归属', () => {
         state.config.toolbarClickAction = 'translate';hydration.resolve();await settle();expect(api.tabs.create).toHaveBeenCalledOnce();
         const error = new Error('panel failed'), log = vi.spyOn(console, 'error').mockImplementation(() => {});
         api.tabs.create.mockRejectedValueOnce(error);click({menuItemId: 'fluentread-toolbar-quick-panel'}, {id: 9});await settle();
-        expect(log).toHaveBeenCalledExactlyOnceWith('[FluentRead] 快捷面板打开失败', error);
+        expect(log).toHaveBeenCalledExactlyOnceWith('[FluentRead] 设置页打开失败', error);
     });
     it.each([2, 3])('manifest %s 的工具栏菜单只提供快捷面板，忽略旧批注点击', async version => {
         Object.assign(state.config, {contextMenuEnabled: false, toolbarClickAction: 'translate'});

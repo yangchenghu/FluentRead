@@ -1,0 +1,10 @@
+{
+  "popup.glossary.title": "固有名詞",
+  "popup.glossary.open": "固有名詞を設定",
+  "popup.glossary.back": "戻る",
+  "popup.glossary.enable": "翻訳に適用",
+  "popup.glossary.intro": "訳語を指定します。空欄にすると原文のまま残します。例：Claude。",
+  "popup.glossary.sourcePlaceholder": "Claude",
+  "popup.glossary.targetPlaceholder": "空欄で原文を保持",
+  "popup.glossary.hint": "反映するにはページを原文に戻してから、もう一度翻訳してください"
+}

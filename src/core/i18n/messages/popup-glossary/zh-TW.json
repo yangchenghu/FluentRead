@@ -1,0 +1,10 @@
+{
+  "popup.glossary.title": "專有名詞",
+  "popup.glossary.open": "設定專有名詞",
+  "popup.glossary.back": "返回",
+  "popup.glossary.enable": "套用到翻譯",
+  "popup.glossary.intro": "指定固定譯法。譯文留空則保留原文，例如 Claude。",
+  "popup.glossary.sourcePlaceholder": "Claude",
+  "popup.glossary.targetPlaceholder": "留空則不翻譯",
+  "popup.glossary.hint": "已翻譯的頁面需先還原原文，再翻譯一次"
+}

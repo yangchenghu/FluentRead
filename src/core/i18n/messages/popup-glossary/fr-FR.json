@@ -1,0 +1,10 @@
+{
+  "popup.glossary.title": "Noms propres",
+  "popup.glossary.open": "Configurer les noms propres",
+  "popup.glossary.back": "Retour",
+  "popup.glossary.enable": "Appliquer à la traduction",
+  "popup.glossary.intro": "Indiquez une traduction fixe. Laissez vide pour conserver l’orthographe d’origine, par exemple Claude.",
+  "popup.glossary.sourcePlaceholder": "Claude",
+  "popup.glossary.targetPlaceholder": "Vide = conserver l’original",
+  "popup.glossary.hint": "Restaurez la page, puis traduisez à nouveau pour appliquer les termes"
+}

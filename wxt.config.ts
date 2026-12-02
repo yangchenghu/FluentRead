@@ -200,6 +200,7 @@ export default defineConfig({
         },
         'vite:build:extendConfig': (entrypoints, viteConfig) => {
             extendRemoteConfigBuildConfig(entrypoints, viteConfig as {plugins?: unknown[]});
+            extendSubframePageContextBuildConfig(entrypoints, viteConfig as {plugins?: unknown[]});
             extendScopedChineseCatalogBuildConfig(entrypoints, viteConfig as {plugins?: unknown[]});
             pruneEntrypointVitePlugins(entrypoints, viteConfig as {plugins?: unknown[]});
             attachRolldownTransformFilters(viteConfig as {plugins?: unknown[]});

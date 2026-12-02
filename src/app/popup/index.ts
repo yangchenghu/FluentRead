@@ -1,8 +1,8 @@
 /**
  * @file src/app/popup/index.ts
- * 文件职责：连接 Popup HTML 的启动反馈与配置就绪后的应用组装入口，保证精简菜单在配置水合完成前不绘制业务界面。
+ * 文件职责：连接设置页 HTML 的启动反馈与配置就绪后的应用组装入口，保证设置界面在配置水合完成前不绘制业务控件。
  * 主要内容：先加载 popup 样式并创建启动反馈，再动态导入挂载模块；失败时把启动反馈切到可重试状态。
- * 模块边界：未经配置就绪不导入 PopupApp 或页面动作，不读写翻译缓存。
+ * 模块边界：未经配置就绪不导入 PopupApp，不读写翻译缓存。
  */
 import './popup.css';
 import {createPopupStartupFeedback} from './startupFeedback';

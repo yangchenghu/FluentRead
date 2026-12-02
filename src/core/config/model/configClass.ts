@@ -257,7 +257,7 @@ export class Config {
     interfaceFont: InterfaceFont; // 设置页和扩展弹窗使用的字体方案
     interfaceVisibility: InterfaceVisibility; // Popup 栏目可见性
     popupModuleOrder: PopupModuleId[]; // Popup 可编排模块的显示顺序
-    toolbarClickAction: 'popup' | 'translate'; // 工具栏图标打开快捷面板或直接切换全文翻译
+    toolbarClickAction: 'popup' | 'translate'; // 精简版固定为单击翻译；旧存储的 popup 会归一成 translate
     translationSidepanelScope: TranslationSidepanelScope; // Chromium 原生侧边栏的显示范围
     popupQuickFeatureOrder: PopupQuickFeatureId[]; // 快捷功能卡片的显示顺序
     popupQuickFeatureVisibility: PopupQuickFeatureVisibility; // 单张快捷功能卡片的可见性
@@ -503,7 +503,7 @@ export class Config {
         this.interfaceVisibility = {...DEFAULT_INTERFACE_VISIBILITY};
         this.popupModuleOrder = [...DEFAULT_POPUP_MODULE_ORDER];
         this.translationSidepanelScope = 'tab';
-        this.toolbarClickAction = 'popup';
+        this.toolbarClickAction = 'translate';
         this.popupQuickFeatureOrder = [...DEFAULT_POPUP_QUICK_FEATURE_ORDER];
         this.popupQuickFeatureVisibility = {...DEFAULT_POPUP_QUICK_FEATURE_VISIBILITY};
         this.privacyProtection = normalizePrivacyPolicy(undefined);

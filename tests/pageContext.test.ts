@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {getPageTranslationContext, resetPageTranslationContextCache} from '@/src/services/translation/context';
+import {loadReadablePageExtractor as loadProductionPageExtractor} from '@/src/services/translation/context/subframeReadableExtractor';
 
 const originalDocument = globalThis.document;
 const originalLocation = globalThis.location;
@@ -76,3 +77,10 @@ describe('getPageTranslationContext', () => {
         expect(context).toContain('x'.repeat(2000));
     });
 });
+
+describe('production page-context extractor stub', () => {
+    it('does not load Defuddle or Markdown adapters', async () => {
+        await expect(loadProductionPageExtractor()).resolves.toBeNull();
+    });
+});
+

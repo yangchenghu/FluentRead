@@ -92,10 +92,12 @@ describe('工具栏一键翻译', () => {
         installToolbarActionRuntime(states);action.onClicked.emit({id: 9});await settle();
         expect(commands()).toHaveLength(1);expect(commands()[0][1].action).toBe('fullPage');
     });
-    it('扩展关闭打开来源固定的面板，站点停用只给出提示且不改配置', async () => {
+    it('总开关关闭时仍翻译当前页，站点停用只给出提示且不改配置', async () => {
         env.config.on = false;installToolbarActionRuntime(states);click();await settle();
-        expect(api.tabs.create).toHaveBeenCalledExactlyOnceWith({url: 'chrome-extension://fixture/popup.html?sourceTabId=9'});
-        change({on: true, disabledExtensionDomains: ['example.com']});click();await settle();
+        expect(commands()).toHaveLength(1);
+        expect(api.tabs.create).not.toHaveBeenCalled();
+        change({on: true, disabledExtensionDomains: ['example.com']});
+        api.tabs.sendMessage.mockClear();click();await settle();
         expect(env.feedback).toHaveBeenCalledWith(9, {}, 'disabled', expect.any(Function));
         expect(api.tabs.sendMessage).not.toHaveBeenCalled();expect(env.config.disabledExtensionDomains).toEqual(['example.com']);
     });
@@ -111,7 +113,7 @@ describe('工具栏一键翻译', () => {
     it('无接收者打开面板，面板创建失败保留诊断，下一次仍可使用', async () => {
         const error = new Error('tab unavailable'), log = vi.spyOn(console, 'error').mockImplementation(() => {});
         installToolbarActionRuntime(states);api.tabs.sendMessage.mockRejectedValueOnce(error);api.tabs.create.mockRejectedValueOnce(error);
-        click();await settle();expect(log).toHaveBeenCalledExactlyOnceWith('[FluentRead] 快捷面板打开失败', error);
+        click();await settle();expect(log).toHaveBeenCalledExactlyOnceWith('[FluentRead] 设置页打开失败', error);
         click();await settle();expect(commands()).toHaveLength(1);
     });
     it.each(['navigate', 'close', 'mode'])('%s 期间迟到的查询或拒绝不向其他文档发命令或打开面板', async mode => {
@@ -156,12 +158,12 @@ describe('工具栏一键翻译', () => {
         action.setTitle = vi.fn().mockResolvedValue(undefined);
         api.runtime.getManifest.mockReturnValue({action: {default_popup: 'popup.html', default_title: '流畅阅读 · 网页翻译、划词翻译'}});
         installToolbarActionRuntime(states);await settle();
-        expect(action.setTitle).toHaveBeenLastCalledWith({title: '流畅阅读 · 单击翻译 / 原文，右键可打开快捷面板和菜单栏'});
+        expect(action.setTitle).toHaveBeenLastCalledWith({title: '流畅阅读 · 单击翻译 / 原文，右键打开设置'});
         expect(action.setPopup).toHaveBeenCalledTimes(1);
 
         change({uiLanguage: 'en-US'});await settle();
         expect(action.setPopup).toHaveBeenCalledTimes(1);
-        expect(action.setTitle).toHaveBeenLastCalledWith({title: 'FluentRead · Click to translate / restore, right-click for quick panel and menu'});
+        expect(action.setTitle).toHaveBeenLastCalledWith({title: 'FluentRead · Click to translate / restore, right-click for settings'});
 
         change({toolbarClickAction: 'popup'});await settle();
         expect(action.setTitle).toHaveBeenLastCalledWith({title: '流畅阅读 · 网页翻译、划词翻译'});
@@ -201,7 +203,7 @@ describe('工具栏一键翻译', () => {
         change({toolbarClickAction: 'popup'});
         bundleLoad.resolve(true);await settle();
         expect(action.setTitle.mock.calls).toEqual([
-            [{title: '流畅阅读 · 单击翻译 / 原文，右键可打开快捷面板和菜单栏'}],
+            [{title: '流畅阅读 · 单击翻译 / 原文，右键打开设置'}],
             [{title: 'Default Title'}],
         ]);
 

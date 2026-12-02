@@ -1,0 +1,10 @@
+{
+  "popup.glossary.title": "Proper nouns",
+  "popup.glossary.open": "Configure proper nouns",
+  "popup.glossary.back": "Back",
+  "popup.glossary.enable": "Apply to translation",
+  "popup.glossary.intro": "Set a fixed translation. Leave it blank to keep the original spelling, for example Claude.",
+  "popup.glossary.sourcePlaceholder": "Claude",
+  "popup.glossary.targetPlaceholder": "Leave blank to keep original",
+  "popup.glossary.hint": "Restore the page, then translate again to apply the new terms"
+}

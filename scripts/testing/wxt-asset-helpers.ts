@@ -100,7 +100,6 @@ export function resolveExtensionBuildBudget(
 
 const THIRD_PARTY_NOTICES: readonly [string, string][] = [
     ['franc-min/license', 'franc-min-MIT.txt'],
-    ['defuddle/LICENSE', 'defuddle-MIT.txt'],
     ['entities/LICENSE', 'entities-BSD-2-Clause.txt'],
 ];
 

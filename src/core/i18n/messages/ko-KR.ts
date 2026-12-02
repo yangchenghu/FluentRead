@@ -44,6 +44,8 @@ import {inputWritingMessages} from './inputWriting';
 import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 
@@ -60,6 +62,8 @@ export const koKRMessages = {
     ...translationLoadingStylesMessages['ko-KR'],
     ...documentLandingMessages['ko-KR'],
     ...popupSponsorMessages['ko-KR'],
+    ...popupGlossaryMessages['ko-KR'],
+    ...popupSettingsMessages['ko-KR'],
     ...freePublicProvidersMessages['ko-KR'],
     ...interfaceSkinRandomMessages['ko-KR'],
     "settings.backup.includeContext": "단어 문맥 포함",

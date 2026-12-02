@@ -1074,6 +1074,15 @@ describe('右键全文翻译配置', () => {
     });
 });
 
+describe('工具栏图标点击配置', () => {
+    it('精简版固定为单击翻译，旧的快捷面板偏好也归一成翻译', () => {
+        expect(new Config().toolbarClickAction).toBe('translate');
+        expect(normalizeConfig({}).toolbarClickAction).toBe('translate');
+        expect(normalizeConfig({toolbarClickAction: 'popup'}).toolbarClickAction).toBe('translate');
+        expect(normalizeConfig({toolbarClickAction: 'translate'}).toolbarClickAction).toBe('translate');
+    });
+});
+
 describe('页面标题翻译配置', () => {
     it('默认开启，并保留用户主动关闭的状态', () => {
         expect(new Config().pageTitleTranslationEnabled).toBe(true);

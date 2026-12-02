@@ -65,7 +65,7 @@ Browse every core capability of FluentRead by reading or work scenario. New here
 | **Translation providers** | Free pool out of the box, plus cloud APIs, AI models, combo fallback, Ollama, and offline local models per feature | [Translation providers](/en/config/translation-engines) |
 | **Translation privacy shield** | Locally detect and redact emails, phones, keys, or custom terms—or block requests before sending | [Translation privacy shield](/en/config/privacy-protection) |
 | **Appearance & reading aids** | Bilingual style presets, custom CSS, popup skins, and synchronized sentence highlighting | [Appearance & reading aids](/en/config/appearance) |
-| **Glossaries** | Enforce preferred translations or keep terms untranslated, with automatic candidate extraction from papers | [Glossaries](/en/guide/glossary) |
+| **Glossaries** | Lock proper-noun translations or keep original spelling from Settings | [Glossaries](/en/guide/glossary) |
 | **Site rules & reading area** | Set per-site Auto-translate, Translation-only, Disable, or custom CSS content selectors | [Site rules & reading area](/en/config/site-adaptation) |
 | **Backup, sync & analytics** | Local full backups, 6-hour auto snapshots, Google Drive / WebDAV sync, latency stats & AI token usage | [Backup & sync](/en/config/backup-sync) |
 

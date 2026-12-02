@@ -43,6 +43,8 @@ import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import countForms from './count-forms.json';
 import zhTWLegacyBase from './zh-tw-legacy/zh-TW.json';
@@ -72,6 +74,8 @@ export const zhTWMessages = {
     ...documentLandingMessages['zh-TW'],
     ...interfaceSkinRandomMessages['zh-TW'],
     ...popupSponsorMessages['zh-TW'],
+    ...popupGlossaryMessages['zh-TW'],
+    ...popupSettingsMessages['zh-TW'],
     ...freePublicProvidersMessages['zh-TW'],
     "settings.backup.includeContext": "包含單字上下文",
     "feedback.serviceHint": "檢查所選服務的連接或模型設定後再試。",

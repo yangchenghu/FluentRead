@@ -1,7 +1,7 @@
 /**
  * @file src/app/background/toolbarActionRuntime.ts
- * 文件职责：把浏览器工具栏图标的点击行为、悬停提示与用户的一键翻译偏好同步。
- * 主要内容：配置就绪后串行更新原生 popup 与工具栏提示；按标签页排队处理全文翻译与恢复。
+ * 文件职责：把浏览器工具栏图标的左键点击变成当前页翻译/恢复，并把右键「设置」入口与悬停提示同步到原生 action。
+ * 主要内容：配置就绪后清空原生 popup，按标签页排队处理全文翻译与恢复；工具栏右键菜单打开设置页。
  * 模块边界：只编排浏览器入口和现有全文消息，不实现翻译。
  */
 import {config, configReady, subscribeConfig} from '@/src/services/config/store';
@@ -27,7 +27,7 @@ export async function openToolbarQuickPanel(tabId: number): Promise<void> {
 /** 与网页菜单共用重建周期，但仅显示在浏览器工具栏图标的右键菜单中。 */
 export async function createToolbarQuickPanelMenu(language: UiLanguage): Promise<void> {
     await browser.contextMenus.create({id: TOOLBAR_QUICK_PANEL_MENU_ID,
-        title: translate('toolbar.openPopup', language),
+        title: translate('popup.settingsButton', language),
         contexts: [browser.runtime.getManifest().manifest_version === 3 ? 'action' : 'browser_action']});
 }
 
@@ -36,7 +36,7 @@ export function handleToolbarQuickPanelClick(menuItemId: unknown, tab: ContextMe
     if (menuItemId !== TOOLBAR_QUICK_PANEL_MENU_ID) return false;
     void configReady.then(async () => {
         if (config.toolbarClickAction === 'translate' && isBrowserTabId(tab?.id)) await openToolbarQuickPanel(tab.id);
-    }).catch(error => console.error('[FluentRead] 快捷面板打开失败', error));
+    }).catch(error => console.error('[FluentRead] 设置页打开失败', error));
     return true;
 }
 
@@ -100,10 +100,6 @@ export function installToolbarActionRuntime(states: TabTranslationStateStore): v
         const execute = async (): Promise<void> => {
             await ready;
             if (!enabled()) return;
-            if (config.on === false) {
-                await openToolbarQuickPanel(tabId);
-                return;
-            }
             if (isExtensionDisabledOnSite(tab.url || '', config.disabledExtensionDomains)) {
                 await reportContextMenuFailure(tabId, {}, 'disabled', current);
                 return;
@@ -121,7 +117,7 @@ export function installToolbarActionRuntime(states: TabTranslationStateStore): v
             if (enabled() && !result.handled) await reportContextMenuFailure(tabId, {}, result.reason ?? 'failed', current);
         };
         const job = (queues.get(tabId) ?? Promise.resolve()).then(execute).catch(async () => {
-            if (enabled()) await openToolbarQuickPanel(tabId).catch(error => console.error('[FluentRead] 快捷面板打开失败', error));
+            if (enabled()) await openToolbarQuickPanel(tabId).catch(error => console.error('[FluentRead] 设置页打开失败', error));
         }).finally(() => {if (queues.get(tabId) === job) queues.delete(tabId);});
         queues.set(tabId, job);
     });

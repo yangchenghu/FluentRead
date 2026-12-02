@@ -44,6 +44,8 @@ import {inputWritingMessages} from './inputWriting';
 import {translationLoadingStylesMessages} from './translationLoadingStyles';
 import {documentLandingMessages} from './documentLanding';
 import {popupSponsorMessages} from './popupSponsor';
+import {popupGlossaryMessages} from './popupGlossary';
+import {popupSettingsMessages} from './popupSettings';
 import {freePublicProvidersMessages} from './freePublicProviders';
 import {interfaceSkinRandomMessages, interfaceSkinRandomLegacyText} from './interfaceSkinRandom';
 
@@ -60,6 +62,8 @@ export const esESMessages = {
     ...translationLoadingStylesMessages['es-ES'],
     ...documentLandingMessages['es-ES'],
     ...popupSponsorMessages['es-ES'],
+    ...popupGlossaryMessages['es-ES'],
+    ...popupSettingsMessages['es-ES'],
     ...freePublicProvidersMessages['es-ES'],
     ...interfaceSkinRandomMessages['es-ES'],
     "settings.backup.includeContext": "Incluir el contexto del vocabulario",

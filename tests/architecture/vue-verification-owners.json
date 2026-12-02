@@ -20,9 +20,16 @@
     "src/app/popup/PopupApp.vue": {
       "kind": "behavior",
       "tests": [
-        "tests/popupAppLifecycle.test.ts"
+        "tests/popupGlossaryPanel.test.ts"
       ],
-      "scenario": "真实菜单事件、配置保存、页面动作、Safari 单线路授权及卸载归属"
+      "scenario": "设置页打开专有名词面板、关闭后回到语言/服务/显示方式，且不含总开关和翻译按钮"
+    },
+    "src/app/popup/PopupGlossaryPanel.vue": {
+      "kind": "behavior",
+      "tests": [
+        "tests/popupGlossaryPanel.test.ts"
+      ],
+      "scenario": "专有名词开关、空译法保留原文、防抖保存、删除与 Escape 关闭"
     },
     "src/app/popup/PopupLanguageSelect.vue": {
       "kind": "behavior",

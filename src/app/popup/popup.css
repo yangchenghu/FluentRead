@@ -1,8 +1,8 @@
 /**
  * @file src/app/popup/popup.css
- * 文件职责：定义精简版浏览器 Popup 的画布、表单行和主操作按钮样式。
- * 主要内容：固定约 320px 宽度，使用共享 token 的亮暗主题，原生表单控件无需 Element Plus。
- * 模块边界：样式只对应 PopupApp 的 DOM，不决定配置值或消息行为。
+ * 文件职责：定义精简版设置页的画布、表单行和专有名词面板样式。
+ * 主要内容：工具栏弹层约 320px 宽；作为独立标签打开时居中卡片。使用共享 token 的亮暗主题，原生表单控件无需 Element Plus。
+ * 模块边界：样式只对应 PopupApp 与 PopupGlossaryPanel 的 DOM，不决定配置值或消息行为。
  */
 @import "../../ui/styles/tokens.css";
 
@@ -36,6 +36,14 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .popup-header strong { display: block; font-size: 15px; }
 .popup-header small { color: var(--muted, #737c8f); }
 
+.popup-hint {
+  margin: 0;
+  font-size: var(--fr-text-sm, 12px);
+  line-height: 1.55;
+  color: var(--muted, #737c8f);
+  overflow-wrap: anywhere;
+}
+
 .popup-row {
   display: flex;
   flex-direction: column;
@@ -59,25 +67,202 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .popup-notice {
   margin: 0;
   font-size: 12px;
-  color: #b45309;
+  color: var(--fr-warning, #b45309);
 }
 
-.popup-action {
-  min-height: 40px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--brand, #bd2853);
-  color: #fff;
+.popup-glossary-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fr-space-2, 8px);
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #d4d8e1);
+  border-radius: var(--fr-control-radius, 8px);
+  background: var(--surface, #fff);
+  color: var(--ink, #1f2328);
+  cursor: pointer;
+  text-align: left;
+}
+.popup-glossary-open span,
+.popup-glossary-open small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.popup-glossary-open small {
+  color: var(--muted, #737c8f);
+  font-size: var(--fr-text-sm, 12px);
+}
+.popup-glossary-open:hover { background: var(--surface-soft, #f7f8fb); }
+.popup-glossary-open:active:not(:disabled) { transform: scale(.985); }
+.popup-glossary-open:disabled { opacity: .55; cursor: not-allowed; }
+
+.popup-glossary { display: flex; flex-direction: column; gap: 12px; }
+.popup-glossary-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.popup-glossary-toolbar h2 {
+  margin: 0;
+  font-size: var(--fr-text-lg, 15px);
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.popup-glossary-back {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--fr-control-radius, 8px);
+  background: var(--surface-soft, #f7f8fb);
+  color: var(--ink, #1f2328);
   cursor: pointer;
 }
+.popup-glossary-back:hover { color: var(--brand-strong, #bd2853); }
+.popup-glossary-enable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fr-text-base, 13px);
+}
+.popup-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--fr-radius-full, 9999px);
+  background: var(--fr-color-line-strong, #d2d7e2);
+  cursor: pointer;
+  transition: background-color var(--fr-duration-fast, 160ms) var(--fr-ease-out, ease);
+}
+.popup-switch[aria-checked="true"] { background: var(--brand, #bd2853); }
+.popup-switch i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--fr-duration-normal, 220ms) var(--fr-ease-in-out, ease);
+}
+.popup-switch[aria-checked="true"] i { transform: translateX(16px); }
+.popup-glossary-intro,
+.popup-glossary-hint {
+  margin: 0;
+  font-size: var(--fr-text-sm, 12px);
+  line-height: 1.55;
+  color: var(--muted, #737c8f);
+  overflow-wrap: anywhere;
+}
+.popup-glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.popup-glossary-entry {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.popup-glossary-fields {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+.popup-glossary-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fr-text-sm, 12px);
+  color: var(--muted, #737c8f);
+}
+.popup-glossary-fields input {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #d4d8e1);
+  border-radius: var(--fr-control-radius, 8px);
+  background: var(--surface, #fff);
+  color: var(--ink, #1f2328);
+}
+.popup-glossary-fields input::placeholder { color: var(--muted, #737c8f); }
+.popup-glossary-delete,
+.popup-glossary-add {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line, #d4d8e1);
+  border-radius: var(--fr-control-radius, 8px);
+  background: var(--surface, #fff);
+  color: var(--ink, #1f2328);
+  cursor: pointer;
+}
+.popup-glossary-delete { flex: 0 0 auto; color: var(--fr-danger, #b42348); }
+.popup-glossary-add { width: 100%; }
+.popup-glossary-delete:disabled,
+.popup-glossary-add:disabled { opacity: .55; cursor: not-allowed; }
+.popup-glossary-delete:active:not(:disabled),
+.popup-glossary-add:active:not(:disabled),
+.popup-glossary-back:active { transform: scale(.985); }
 
-.popup-action:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+@media (any-pointer: coarse) {
+  .popup-row select,
+  .popup-glossary-open,
+  .popup-glossary-back,
+  .popup-glossary-delete,
+  .popup-glossary-add,
+  .popup-glossary-fields input {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 480px) {
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--surface-soft, #f7f8fb);
+  }
+  #app {
+    width: min(400px, calc(100% - 32px));
+    margin: 24px auto;
+    background: var(--surface, #fff);
+    border-radius: var(--fr-radius-lg, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-glossary-open,
+  .popup-switch,
+  .popup-switch i,
+  .popup-glossary-delete,
+  .popup-glossary-add,
+  .popup-glossary-back { transition: none; transform: none; }
 }
 
 @media (prefers-color-scheme: dark) {
   :root, html, body, #app { background: #14171c; color: #e8ecf2; }
-  .popup-row select { background: #1c2128; border-color: #2f3542; color: #e8ecf2; }
+  @media (min-width: 480px) {
+    html, body { background: #0f1217; }
+    #app { background: #14171c; }
+  }
+  .popup-row select,
+  .popup-glossary-fields input,
+  .popup-glossary-open,
+  .popup-glossary-delete,
+  .popup-glossary-add { background: #1c2128; border-color: #2f3542; color: #e8ecf2; }
+  .popup-glossary-back { background: #232833; color: #e8ecf2; }
+  .popup-glossary-open:hover { background: #232833; }
+  .popup-glossary-fields input::placeholder { color: #a5aebf; }
 }
