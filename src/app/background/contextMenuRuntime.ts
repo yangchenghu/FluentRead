@@ -69,7 +69,7 @@ export function installBackgroundContextMenus(
             await menus.create({
                 id: item.menuItemId,
                 ...properties,
-                contexts: [...item.contexts],
+                contexts: item.contexts as [`${Browser.contextMenus.ContextType}`, ...`${Browser.contextMenus.ContextType}`[]],
             });
             appliedPresentations.set(item.menuItemId, properties);
         }

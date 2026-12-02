@@ -1,8 +1,8 @@
 /**
  * @file src/app/content/contextMenuCommands.ts
- * 文件职责：将右键菜单命令转给对应翻译功能，并通过现有页面通知解释未启动操作的原因。
- * 主要内容：严格校验失败原因与选区文本，绑定通知的文档生命周期，回收图片、选区、圈选及全文翻译的实际启动状态；全文回执带文档实例标识、当前工具栏结果和脱敏诊断，成功后撤销同组过期提示。
- * 模块边界：只适配生产消息和 feature 公共入口，不执行供应商请求、不读写菜单；停用与页面挂起门禁由消息组合根统一执行。
+ * 文件职责：将右键菜单命令转给全文翻译，并通过现有页面通知解释未启动操作的原因。
+ * 主要内容：校验失败原因，绑定通知的文档生命周期；全文回执带文档实例标识、当前工具栏结果和脱敏诊断。
+ * 模块边界：只适配生产消息和 feature 公共入口，不执行供应商请求、不读写菜单。
  */
 import type {ContentScriptContext} from 'wxt/utils/content-script-context';
 import {config} from '@/src/services/config/store';
@@ -10,10 +10,14 @@ import {isContextMenuFailureReason} from '@/src/core/context-menu/feedback';
 import {normalizeUiLanguage, translate} from '@/src/core/i18n';
 import {dismissPageNotice, showPageNotice} from '@/src/features/page-notice/public';
 import type {BrowserCapabilities} from '@/src/platform/browser/capabilities';
-import {autoTranslateEnglishPage, isFullPageTranslationActive, restoreOriginalContent,
-    getTranslationToolbarStatus, getFullPageTranslationDiagnostic, getFullPageTranslationDocumentToken,
-    startAreaTranslationFromContextMenu, startSectionTranslationPicker, translateSelectionFromContextMenu, toggleContextMenuImage} from './features';
-import {respondToAreaContextMenu} from './areaContextMenuResponse';
+import {
+    autoTranslateEnglishPage,
+    isFullPageTranslationActive,
+    restoreOriginalContent,
+    getTranslationToolbarStatus,
+    getFullPageTranslationDiagnostic,
+    getFullPageTranslationDocumentToken,
+} from './features';
 
 type Respond = (response?: unknown) => void;
 interface PageState {isSiteDisabled(): boolean; isPageSuspended?(): boolean;}
@@ -37,32 +41,16 @@ export function handleContextMenuNotice(payload: Record<string, unknown>, ctx: C
 
 /** undefined 表示不是本模块可识别的命令，组合根继续分发。 */
 export function handleContextMenuTranslation(payload: Record<string, unknown>, state: PageState,
-    capabilities: BrowserCapabilities, sendResponse: Respond): boolean | undefined {
+    _capabilities: BrowserCapabilities, sendResponse: Respond): boolean | undefined {
     const respond = import.meta.env.BROWSER === 'userscript' ? sendResponse
         : (response: {status: string; action?: string; isTranslated?: boolean;
             documentToken?: string; toolbarStatus?: ReturnType<typeof getTranslationToolbarStatus>; diagnostic?: ReturnType<typeof getFullPageTranslationDiagnostic>}): void => {
             if (response.status === 'success') dismissPageNotice('context-menu');
             sendResponse(response);
         };
-    if (payload.type === 'contextMenuTranslateImage') {
-        const status = !capabilities.imageTranslation ? 'disabled'
-            : toggleContextMenuImage(payload.srcUrl) ? 'success' : 'failed';
-        respond({status});
-        return true;
-    }
     if (payload.type === 'contextMenuTranslate') {
         if (config.on === false || state.isSiteDisabled()) {
             respond({status: 'disabled'});
-            return true;
-        }
-        if (payload.action === 'selection' || payload.action === 'section') {
-            const started = payload.action === 'section' ? startSectionTranslationPicker()
-                : translateSelectionFromContextMenu(typeof payload.selectionText === 'string' ? payload.selectionText : undefined);
-            respond({status: started ? 'success' : 'failed'});
-            return true;
-        }
-        if (payload.action === 'area') {
-            respondToAreaContextMenu(capabilities.areaTranslation, startAreaTranslationFromContextMenu, respond);
             return true;
         }
         if (payload.action === 'fullPage' || payload.action === 'restore') {
@@ -78,6 +66,8 @@ export function handleContextMenuTranslation(payload: Record<string, unknown>, s
                 toolbarStatus: getTranslationToolbarStatus(), ...(diagnostic ? {diagnostic} : {})});
             return true;
         }
+        respond({status: 'failed'});
+        return true;
     }
     return undefined;
 }

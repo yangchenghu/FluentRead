@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import {readFile, readdir} from 'node:fs/promises';
-import JSZip from 'jszip';
 import path from 'node:path';
 import process from 'node:process';
 import {isDeepStrictEqual} from 'node:util';
@@ -60,6 +59,7 @@ async function listArtifacts(directory, current = directory) {
 }
 
 async function listArchiveArtifacts(archivePath) {
+    const {default: JSZip} = await import('jszip');
     const archive = await JSZip.loadAsync(await readFile(archivePath));
     return Object.values(archive.files)
         .filter((entry) => !entry.dir)

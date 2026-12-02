@@ -2,13 +2,13 @@
 
 > 本文描述当前架构、依赖规则和后续演进约束。迁移清单用于区分本轮已经验证的结果与仍需继续偿还的历史复杂度。
 
-FluentRead 继续使用 WXT 0.21、Vue 3、TypeScript 和 pnpm。架构目标不是简单移动文件，而是建立可由编译、单测、功能测试和真实浏览器回归持续验证的模块边界。
+FluentRead 继续使用 WXT 0.21、Vue 3、TypeScript 和 pnpm。当前产品只保留网页全文翻译：入口、组合根和 provider 都围绕 Google / 微软全文翻译收束。
 
 ## 设计目标
 
 1. **入口薄**：WXT entrypoint 只声明 manifest 选项、绑定生命周期并组装模块。
-2. **业务聚合**：单词本、划词、悬浮、图片、视频等功能各自拥有协议、运行时、UI 和测试。
-3. **核心可测**：翻译算法、候选发现、文本识别算法、语言与热键规则尽量保持纯函数。
+2. **业务聚合**：全文翻译、页面通知和站点规则各自拥有协议、运行时、UI 和测试。
+3. **核心可测**：翻译算法、候选发现、语言与热键规则尽量保持纯函数。
 4. **边界可执行**：核心、provider、feature 内部与 WXT 入口等关键依赖方向由 fitness tests 约束。
 5. **静态插件化**：各运行上下文使用静态注册表，兼顾 WXT 构建、MV2/MV3 与 tree-shaking。
 6. **渐进演进**：按真实职责迁移完整实现和消费者，不保留只为旧目录服务的兼容壳；每次迁移都能独立编译和回归。
@@ -27,7 +27,6 @@ FluentRead 继续使用 WXT 0.21、Vue 3、TypeScript 和 pnpm。架构目标不
 | `src/platform/` | infrastructure/syscall wrapper | 浏览器、存储、offscreen、网络边界 |
 | `src/shared/` | 小型公共 package | 无业务语义、无副作用的通用工具 |
 | `src/ui/` | UI kit | 跨 feature 复用的 Vue 组件与设计 token |
-| `userscript/`、测试 runner | 外部进程/插件 | 独立发布出口、Harness 与第三方集成边界 |
 
 ## 目标目录
 
@@ -36,42 +35,18 @@ entrypoints/                         # WXT 只发现这里的入口
   background.ts
   content.ts
   popup/
-  options/
-  document/
-  offscreen/
-  *.content.ts
+  shadowBridge.content.ts
 
 src/
   app/
     background/                      # 静态 message handler registry
     content/
-      featureRegistry.ts             # content feature 生命周期契约
-      featureLifecycle.ts
     popup/
-    options/
-    document-translation/
-    offscreen/
 
   features/
     full-page-translation/
-    hover-translation/
-    selection-translation/
-      services/
-        edgeTtsPolicy.ts             # 音色、SSML、UTF-8 分段与 token 时效纯规则
-        edgeTts.ts                   # Web Crypto、网络与取消边界
-        wordDictionary.ts            # 词条归一化、开放数据 provider、缓存与并发去重
-    input-translation/
-    floating-ball/
-    vocabulary/
-    document-translation/
-      core/                           # 格式识别、结构解析、渲染与安全预览
-      services/                       # 二进制读写和可注入的翻译编排
-      ui/                             # 纯展示模型与 PDF Canvas 浏览器适配
-    image-translation/
-    area-translation/
-    video-subtitle/
+    page-notice/
     site-rules/
-    settings/
 
   core/
     translation/                     # 纯翻译/候选/序列化算法
@@ -93,34 +68,26 @@ src/
       registry.ts
       microsoft.ts
       google.ts
-      deepl.ts
-      ai-sdk/
-      ...
+      native-batch.ts
 
   platform/
     browser/
     storage/
-    offscreen/
     http/
     shadow-ui/
 
   shared/
     dom/
     function/
-    geometry/
-    image/
 
   ui/
-    components/
+    i18n/
     styles/
       tokens.css
-    view-model/
-
-userscript/                          # 独立发布出口，复用 core/service/provider
 
 tests/
-  *.test.ts                         # 由 test-matrix 唯一归入 unit/functional/regression
-  architecture/                    # 架构 fitness tests
+  *.test.ts
+  architecture/
   test-matrix.json
 ```
 
@@ -141,8 +108,7 @@ src/app ---------> src/features ---------> src/services ---------> src/providers
                                              v
                                          src/shared
 
-src/ui 只能依赖 feature 的公开 view-model/contract、core 类型和 shared。
-外部 Harness 或本机 bridge 通过版本化协议与 extension 通信，不能被扩展运行时代码反向依赖。
+src/ui 只能依赖 feature 的公开 contract、core 类型和 shared。
 ```
 
 硬规则：

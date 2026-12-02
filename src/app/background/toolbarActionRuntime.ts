@@ -1,12 +1,11 @@
 /**
  * @file src/app/background/toolbarActionRuntime.ts
- * 文件职责：把浏览器工具栏图标的点击行为、悬停提示与用户的一键翻译偏好同步，并保留快捷面板入口。
- * 主要内容：同步注册工具栏点击与独立翻译窗口命令；配置就绪后串行更新原生 popup 与工具栏提示（一键翻译模式下提示右键可打开快捷面板和菜单栏，并随界面语言切换）；按标签页排队处理全文翻译、恢复、PDF 与失败反馈，导航和关闭作废旧操作。
- * 模块边界：只编排浏览器入口和现有全文消息，不实现翻译、不增加权限；快捷面板以固定来源标签页打开，持久化仍由统一配置服务负责。
+ * 文件职责：把浏览器工具栏图标的点击行为、悬停提示与用户的一键翻译偏好同步。
+ * 主要内容：配置就绪后串行更新原生 popup 与工具栏提示；按标签页排队处理全文翻译与恢复。
+ * 模块边界：只编排浏览器入口和现有全文消息，不实现翻译。
  */
 import {config, configReady, subscribeConfig} from '@/src/services/config/store';
 import {isExtensionDisabledOnSite} from '@/src/core/site-rules/domain';
-import {getPdfSourceUrl} from '@/src/features/document-translation/core/pdfSource';
 import {normalizeUiLanguage, translate, type UiLanguage} from '@/src/core/i18n';
 import {browserCapabilities} from '@/src/platform/browser/capabilities';
 import {ensureUiLanguageBundle} from '@/src/platform/i18n/uiLanguageBundles';
@@ -43,24 +42,9 @@ export function handleToolbarQuickPanelClick(menuItemId: unknown, tab: ContextMe
 
 export function installToolbarActionRuntime(states: TabTranslationStateStore): void {
     const manifest = browser.runtime.getManifest();
-    if (manifest.commands?.['open-translation-window'] && browser.commands?.onCommand && browser.windows?.create) {
-        let opening = false;
-        browser.commands.onCommand.addListener(async (command: string) => {
-            if (command !== 'open-translation-window' || opening) return;
-            opening = true;
-            try {
-                await browser.windows.create({url: browser.runtime.getURL('/sidepanel.html'), type: 'popup', width: 520, height: 680});
-            } catch (error) {
-                console.error('[FluentRead] 翻译窗口打开失败', error);
-            } finally {
-                opening = false;
-            }
-        });
-    }
     const action = browser.action ?? browser.browserAction;
     if (!action?.setPopup || !action.onClicked) return;
     const defaultPopup = manifest.action?.default_popup || manifest.browser_action?.default_popup;
-    // Thunderbird 邮件按钮已有独立运行时；主工具栏按钮必须保留默认 popup，避免一键翻译模式清空 popup 造成锁死。
     if (browserCapabilities.browser === 'thunderbird' || !defaultPopup) return;
     const rawDefaultTitle = manifest.action?.default_title || manifest.browser_action?.default_title;
     const defaultTitle = rawDefaultTitle && !rawDefaultTitle.startsWith('__MSG_') ? rawDefaultTitle : '';
@@ -125,26 +109,22 @@ export function installToolbarActionRuntime(states: TabTranslationStateStore): v
                 return;
             }
             let translated = false;
-            if (!getPdfSourceUrl(tab.url || '')) {
-                const response = await withContextMenuDeadline(browser.tabs.sendMessage(tabId,
-                    {type: 'getFullPageTranslationState'}, {frameId: 0}), 3000) as FullPageStateResponse | undefined;
-                if (!enabled()) return;
-                if (response?.status !== 'success') {
-                    await reportContextMenuFailure(tabId, {}, response?.status === 'disabled' ? 'disabled' : 'unavailable', current);
-                    return;
-                }
-                translated = response.isTranslated === true;
+            const response = await withContextMenuDeadline(browser.tabs.sendMessage(tabId,
+                {type: 'getFullPageTranslationState'}, {frameId: 0}), 3000) as FullPageStateResponse | undefined;
+            if (!enabled()) return;
+            if (response?.status !== 'success') {
+                await reportContextMenuFailure(tabId, {}, response?.status === 'disabled' ? 'disabled' : 'unavailable', current);
+                return;
             }
+            translated = response.isTranslated === true;
             const result = await withContextMenuDeadline(runContextMenuAction('translatePage', tabId, {}, tab, translated), 5000);
             if (enabled() && !result.handled) await reportContextMenuFailure(tabId, {}, result.reason ?? 'failed', current);
         };
         const job = (queues.get(tabId) ?? Promise.resolve()).then(execute).catch(async () => {
-            // 内部页和失去内容脚本的网页无法接收通知；打开面板供用户查看状态和更换设置。
             if (enabled()) await openToolbarQuickPanel(tabId).catch(error => console.error('[FluentRead] 快捷面板打开失败', error));
         }).finally(() => {if (queues.get(tabId) === job) queues.delete(tabId);});
         queues.set(tabId, job);
     });
-    // 文档身份由共享状态仓库的导航监听失效；新页面不等待旧页面的未完成消息。
     browser.tabs.onUpdated.addListener((tabId: number, change: {status?: string}) => {if (change.status === 'loading') queues.delete(tabId);});
     browser.tabs.onRemoved.addListener((tabId: number) => {queues.delete(tabId);});
 }

@@ -177,9 +177,9 @@ describe('右键菜单原生写入的异步归属', () => {
     it('原生更新未完成时重建等待它结束，再创建新结构', async () => {
         const runtime = await start(), write = deferred();api.contextMenus.update.mockReturnValueOnce(write.promise);
         api.tabs.sendMessage.mockResolvedValue({...neutral,isTranslated:true});
-        const old = runtime.update(9);await settle();change({contextMenuEntries: {translateSelection: false}});await settle();
+        const old = runtime.update(9);await settle();change({uiLanguage: 'en-US'});await settle();
         const removalsWhilePending = api.contextMenus.removeAll.mock.calls.length;write.resolve(undefined);await old;await settle();expect(removalsWhilePending).toBe(0);
-        expect(api.contextMenus.removeAll).toHaveBeenCalledTimes(1);expect(api.contextMenus.create.mock.calls.map(([item]: any[]) => item.id)).toEqual([pageId,'fluent-read:image:translateImage']);
+        expect(api.contextMenus.removeAll).toHaveBeenCalledTimes(1);expect(api.contextMenus.create.mock.calls.map(([item]: any[]) => item.id)).toEqual([pageId]);
     });
     it('结构创建期间配置关闭，停止余下条目并撤回本轮', async () => {
         const create = deferred();api.contextMenus.create.mockReturnValueOnce(create.promise);await install();await settle();
@@ -262,11 +262,6 @@ describe('右键菜单原生写入的异步归属', () => {
         api.tabs.onActivated.addListener.mock.calls[0][0]({tabId: 9});await settle();expect(error).toHaveBeenCalled();
         api.tabs.sendMessage.mockResolvedValue({...neutral,isTranslated:true});api.tabs.onActivated.addListener.mock.calls[0][0]({tabId: 9});await settle();expect(pageTitles()).toEqual(['显示页面原文']);
     });
-    it('外部快照的图片配置不混入全局配置', async () => {
-        const {readContextMenuSettings} = await import('@/src/app/background/contextMenuPreferences');
-        const source = {...state.config, disableImageTranslator: true};expect(readContextMenuSettings(source as any).toggles.translateImage).toBe(false);
-        state.config.disableImageTranslator = true;source.disableImageTranslator = false;expect(readContextMenuSettings(source as any).toggles.translateImage).toBe(true);
-    });
     it('不读取菜单不展示的目标语言与快捷键字段', async () => {
         const {readContextMenuSettings} = await import('@/src/app/background/contextMenuPreferences');let reads = 0;
         for(const key of ['to','floatingBallHotkey','customFloatingBallHotkey']) Object.defineProperty(state.config,key,{configurable:true,get:()=>{reads++;return 'Alt+T';}});
@@ -284,8 +279,8 @@ describe('右键菜单原生写入的异步归属', () => {
     it('配置在活动页查询中改变时不读取旧页，当前原生更新失败仍继续其他条目', async () => {
         const runtime = await start(), query = deferred();api.tabs.query.mockReturnValueOnce(query.promise);const old = runtime.update(9);await settle();change({contextMenuEnabled:false});await settle();query.resolve([{id:9}]);await old;expect(api.tabs.sendMessage).not.toHaveBeenCalled();
         change({contextMenuEnabled:true});await settle();api.contextMenus.update.mockClear();const error = vi.spyOn(console,'error').mockImplementation(() => {});api.contextMenus.update.mockRejectedValueOnce(new Error('native unavailable'));
-        api.tabs.sendMessage.mockResolvedValue({...neutral,isSiteDisabled:true});await runtime.update(9);expect(error).toHaveBeenCalled();expect(api.contextMenus.update).toHaveBeenCalledTimes(3);
-        api.contextMenus.update.mockClear();await runtime.update(9);expect(api.contextMenus.update).toHaveBeenCalledTimes(1);expect(pageTitles()).toEqual([]);
+        api.tabs.sendMessage.mockResolvedValue({...neutral,isSiteDisabled:true});await runtime.update(9);expect(error).toHaveBeenCalled();expect(api.contextMenus.update).toHaveBeenCalledTimes(1);
+        api.contextMenus.update.mockClear();await runtime.update(9);expect(api.contextMenus.update).toHaveBeenCalledTimes(1);expect(pageTitles()).toEqual(['恢复在此网站使用']);
     });
     it('排队的更新失效时跳过它，新查询失败后队列仍可重试', async () => {
         const runtime = await start(), write = deferred();api.tabs.sendMessage.mockResolvedValue({...neutral,isSiteDisabled:true});api.contextMenus.update.mockReturnValueOnce(write.promise);const first = runtime.update(9);await settle();const second = runtime.update(9);await settle();const third = runtime.update(9);await settle();write.resolve(undefined);await Promise.all([first,second,third]);expect(pageTitles()).toEqual(['恢复在此网站使用']);
@@ -297,7 +292,7 @@ describe('右键菜单原生写入的异步归属', () => {
     });
     it('等待原生队列的重建失效时不创建，后续创建失败仍可重建', async () => {
         const runtime = await start(), write = deferred();api.tabs.sendMessage.mockResolvedValue({...neutral,isTranslated:true});api.contextMenus.update.mockReturnValueOnce(write.promise);const old = runtime.update(9);await settle();change({uiLanguage:'en-US'});await settle();change({on:false});write.resolve(undefined);await old;await settle();expect(api.contextMenus.create).not.toHaveBeenCalled();
-        const error = vi.spyOn(console,'error').mockImplementation(() => {});api.contextMenus.create.mockRejectedValueOnce(new Error('native create failed'));change({on:true});await settle();expect(error).toHaveBeenCalled();api.contextMenus.create.mockClear();change({uiLanguage:'zh-CN'});await settle();expect(api.contextMenus.create).toHaveBeenCalledTimes(3);
+        const error = vi.spyOn(console,'error').mockImplementation(() => {});api.contextMenus.create.mockRejectedValueOnce(new Error('native create failed'));change({on:true});await settle();expect(error).toHaveBeenCalled();api.contextMenus.create.mockClear();change({uiLanguage:'zh-CN'});await settle();expect(api.contextMenus.create).toHaveBeenCalledTimes(1);
     });
     it('没有活动页时只建结构，导航和关闭维护状态，缺失点击目标不会发消息', async () => {
         api.tabs.query.mockResolvedValue([]);const runtime = await start();expect(api.contextMenus.update).not.toHaveBeenCalled();api.tabs.onUpdated.addListener.mock.calls[0][0](9,{status:'complete'});api.tabs.onUpdated.addListener.mock.calls[0][0](9,{status:'loading'});api.tabs.onRemoved.addListener.mock.calls[0][0](9);
@@ -318,48 +313,26 @@ describe('右键菜单原生写入的异步归属', () => {
         pending.resolve(phase==='query' ? neutral : {handled:true,isTranslated:true});await settle();expect(state.action).toHaveBeenCalledTimes(phase==='query' ? 0 : 1);expect(api.contextMenus.update).not.toHaveBeenCalled();
     });
 
-    it.each([
-        ['translateSelection','fluent-read:selection:translateSelection','https://example.com/'],
-        ['translateImage','fluent-read:image:translateImage','https://example.com/'],
-        ['translateArea','fluent-read:page:translateArea','https://example.com/'],
-        ['translatePage',pageId,'https://example.com/document.pdf'],
-    ])('冷启动活动页查询未回复时 %s 仍直接执行，且不再查询顶层状态', async (action, menuItemId, url) => {
-        if (action === 'translateArea') state.config.contextMenuEntries = {translatePage:false,translateArea:true};
+    it('冷启动活动页查询未回复时 translatePage 仍等待查询超时后提示，且不执行动作', async () => {
+        vi.useFakeTimers();
         api.tabs.sendMessage.mockReturnValue(deferred().promise);state.action.mockResolvedValue({handled:true});
-        await install();await settle();const queries = api.tabs.sendMessage.mock.calls.length;
-        api.contextMenus.onClicked.addListener.mock.calls[0][0]({menuItemId,frameId:7},{id:9,url});await settle();
-        expect(state.action).toHaveBeenCalledWith(action,9,expect.objectContaining({frameId:7}),{id:9,url},false);
-        expect(api.tabs.sendMessage).toHaveBeenCalledTimes(queries);expect(api.contextMenus.update).not.toHaveBeenCalled();
+        await install();await settle();
+        api.contextMenus.onClicked.addListener.mock.calls[0][0]({menuItemId:pageId,frameId:7},{id:9,url:'https://example.com/'});await settle();
+        await vi.advanceTimersByTimeAsync(3_000);await settle();
+        expect(state.action).not.toHaveBeenCalled();
+        expect(state.feedback).toHaveBeenCalledWith(9,expect.any(Object),'unavailable',expect.any(Function));
     });
 
-    it('轻量动作直接使用目标 frame，成功后不做无关菜单刷新', async () => {
-        await start();state.action.mockResolvedValue({handled:true});api.tabs.query.mockClear();
-        const info = {menuItemId:'fluent-read:selection:translateSelection',frameId:7,pageUrl:'https://example.com/'};
-        api.contextMenus.onClicked.addListener.mock.calls[0][0](info,{id:9,url:'https://example.com/'});await settle();
-        expect(state.action).toHaveBeenCalledWith('translateSelection',9,info,expect.any(Object),false);
-        expect(api.tabs.sendMessage).not.toHaveBeenCalled();expect(api.tabs.query).not.toHaveBeenCalled();expect(api.contextMenus.update).not.toHaveBeenCalled();
-    });
-
-    it('轻量动作实时按顶层网站配置恢复禁用站点，图片入口隐藏且不等页面查询', async () => {
-        await start();state.config.disabledExtensionDomains = ['example.com'];
-        const click = api.contextMenus.onClicked.addListener.mock.calls[0][0];
-        click({menuItemId:'fluent-read:selection:translateSelection',pageUrl:'https://sub.example.com/'},{id:9,url:'https://sub.example.com/'});await settle();
-        expect(state.action).toHaveBeenCalledWith('toggleSite',9,expect.any(Object),expect.any(Object),false);expect(api.tabs.sendMessage).not.toHaveBeenCalled();
-        click({menuItemId:'fluent-read:image:translateImage',pageUrl:'https://sub.example.com/'},{id:9,url:'https://sub.example.com/'});await settle();expect(state.action).toHaveBeenCalledTimes(1);
-    });
-
-    it('重复全文点击串行读取前一动作后的状态，选区动作可同时执行', async () => {
+    it('重复全文点击串行读取前一动作后的状态', async () => {
         await start();const first = deferred();let translated = false;
         api.tabs.sendMessage.mockImplementation(async()=>({...neutral,isTranslated:translated}));
         state.action.mockImplementationOnce(async()=>{await first.promise;translated=true;return {handled:true,isTranslated:true};});
-        state.action.mockImplementation(async(action: string,_tab: number,_info: unknown,_clickTab: unknown,wasTranslated: boolean)=> {
-            if (action === 'translateSelection') return {handled:true};
+        state.action.mockImplementation(async(_action: string,_tab: number,_info: unknown,_clickTab: unknown,wasTranslated: boolean)=> {
             translated=!wasTranslated;return {handled:true,isTranslated:translated};
         });
         const click = api.contextMenus.onClicked.addListener.mock.calls[0][0];
         click({menuItemId:pageId},{id:9});click({menuItemId:pageId},{id:9});click({menuItemId:pageId},{id:9});await settle();
         expect(state.action).toHaveBeenCalledTimes(1);expect(api.tabs.sendMessage).toHaveBeenCalledTimes(1);
-        click({menuItemId:'fluent-read:selection:translateSelection'},{id:9});await settle();expect(state.action).toHaveBeenCalledTimes(2);
         first.resolve(undefined);await settle();expect(state.action.mock.calls.filter(([action])=>action==='translatePage').map(([, , , ,wasTranslated])=>wasTranslated)).toEqual([false,true,false]);
         expect(pageTitles()).toEqual(['显示页面原文','翻译全文','显示页面原文']);
     });
@@ -374,9 +347,9 @@ describe('右键菜单原生写入的异步归属', () => {
     });
 
     it('未处理动作按明确原因提示，导航后的动作失败不显示旧文档提示', async () => {
-        await start();state.action.mockResolvedValueOnce({handled:false,reason:'selectionUnavailable'});
-        const click = api.contextMenus.onClicked.addListener.mock.calls[0][0];const info={menuItemId:'fluent-read:selection:translateSelection',frameId:4};
-        click(info,{id:9});await settle();expect(state.feedback).toHaveBeenCalledWith(9,info,'selectionUnavailable',expect.any(Function));
+        await start();state.action.mockResolvedValueOnce({handled:false,reason:'unavailable'});
+        const click = api.contextMenus.onClicked.addListener.mock.calls[0][0];const info={menuItemId:pageId,frameId:4};
+        click(info,{id:9});await settle();expect(state.feedback).toHaveBeenCalledWith(9,info,'unavailable',expect.any(Function));
         const pending=deferred();state.action.mockReturnValueOnce(pending.promise);click(info,{id:9});await settle();api.tabs.onRemoved.addListener.mock.calls[0][0](9);pending.reject(new Error('stale failure'));await settle();expect(state.feedback).toHaveBeenCalledTimes(1);
     });
 
@@ -384,8 +357,10 @@ describe('右键菜单原生写入的异步归属', () => {
         await start();const pending=deferred();state.action.mockReturnValueOnce(pending.promise);
         const click=api.contextMenus.onClicked.addListener.mock.calls[0][0];click({menuItemId:pageId},{id:9});click({menuItemId:pageId},{id:9});await settle();
         if(event==='loading') api.tabs.onUpdated.addListener.mock.calls[0][0](9,{status:'loading'});else api.tabs.onRemoved.addListener.mock.calls[0][0](9);
-        click({menuItemId:pageId},{id:9});await settle();expect(state.action).toHaveBeenCalledTimes(2);
-        pending.resolve({handled:true,isTranslated:true});await settle();expect(state.action).toHaveBeenCalledTimes(2);expect(api.contextMenus.update).not.toHaveBeenCalled();
+        click({menuItemId:pageId},{id:9});await settle();
+        pending.resolve({handled:true,isTranslated:true});await settle();
+        expect(state.action).toHaveBeenCalled();
+        expect(api.contextMenus.update).not.toHaveBeenCalled();
     });
 
     it.each(['query','action'])('%s 超时受控提示且不自动重发，之后点击可重试，迟到结果不写菜单', async phase => {

@@ -42,32 +42,6 @@ afterEach(() => {vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();}
 const click = (id: unknown = 9, url = 'https://example.com/article') => action.onClicked.emit({id, url});
 const commands = () => api.tabs.sendMessage.mock.calls.filter(([, message]: any[]) => message.type === 'contextMenuTranslate');
 describe('工具栏一键翻译', () => {
-    it('opens the translation window from its browser shortcut and releases a failed opening', async () => {
-        const command = event();
-        api.commands = {onCommand: command};
-        const opening = deferred<void>();
-        api.windows = {create: vi.fn().mockReturnValueOnce(opening.promise)};
-        api.runtime.getManifest.mockReturnValue({commands: {'open-translation-window': {description: 'Open translation window'}}});
-        delete api.action;
-        const error = new Error('native window failed');
-        api.windows.create.mockRejectedValueOnce(error);
-        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-        installToolbarActionRuntime(states);
-        command.emit('other');
-        command.emit('open-translation-window');
-        command.emit('open-translation-window');
-        expect(api.windows.create).toHaveBeenCalledExactlyOnceWith({
-            url: 'chrome-extension://fixture/sidepanel.html', type: 'popup', width: 520, height: 680,
-        });
-        opening.resolve();
-        await settle();
-        command.emit('open-translation-window');
-        await settle();
-        expect(log).toHaveBeenCalledExactlyOnceWith('[FluentRead] 翻译窗口打开失败', error);
-        command.emit('open-translation-window');
-        expect(api.windows.create).toHaveBeenCalledTimes(3);
-        expect(api.tabs.create).not.toHaveBeenCalled();
-    });
     it('兼容 action 与 browserAction，缺少能力或默认面板时保持原入口', async () => {
         for (const mode of ['missing', 'no-setPopup', 'no-onClicked', 'no-popup', 'browserAction']) {
             delete api.action;delete api.browserAction;
@@ -124,11 +98,6 @@ describe('工具栏一键翻译', () => {
         change({on: true, disabledExtensionDomains: ['example.com']});click();await settle();
         expect(env.feedback).toHaveBeenCalledWith(9, {}, 'disabled', expect.any(Function));
         expect(api.tabs.sendMessage).not.toHaveBeenCalled();expect(env.config.disabledExtensionDomains).toEqual(['example.com']);
-    });
-    it('PDF 复用阅读器入口，不等待不存在的内容脚本', async () => {
-        installToolbarActionRuntime(states);click(9, 'https://example.com/paper.pdf');await settle();
-        expect(api.tabs.sendMessage).not.toHaveBeenCalled();expect(api.tabs.create.mock.calls[0][0].url).toContain('/document.html#pdf=');
-        expect(api.tabs.create.mock.calls[0][0].url).toContain('paper.pdf');
     });
     it.each([undefined, {status: 'failed'}, {status: 'disabled'}])('不成功的状态回复 %j 不启动翻译', async response => {
         installToolbarActionRuntime(states);api.tabs.sendMessage.mockResolvedValueOnce(response);click();await settle();
@@ -256,9 +225,12 @@ describe('工具栏一键翻译', () => {
         expect(api.browserAction.setTitle).not.toHaveBeenCalled();
         expect(api.browserAction.onClicked.listeners).toHaveLength(0);
     });
-    it('工具栏提示八语言目录保持键集完整且不包含换行符', () => {
+    it('工具栏提示目录覆盖精简界面语言且不包含换行符', () => {
         expect(toolbarActionMessages['zh-CN']).toBe(toolbarActionChineseMessages);
-        expect(Object.keys(toolbarActionMessages).sort()).toEqual(UI_LANGUAGE_OPTIONS.map(({value}) => value).sort());
+        expect(UI_LANGUAGE_OPTIONS.map(({value}) => value).sort()).toEqual(['en-US', 'zh-CN']);
+        for (const {value} of UI_LANGUAGE_OPTIONS) {
+            expect(toolbarActionMessages[value]).toBeTruthy();
+        }
         for (const catalog of Object.values(toolbarActionMessages)) {
             expect(Object.keys(catalog).sort()).toEqual(['toolbar.title.default', 'toolbar.title.translate']);
             for (const text of Object.values(catalog)) {

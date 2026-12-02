@@ -7,7 +7,7 @@ import {UI_LANGUAGE_OPTIONS} from '@/src/core/i18n/language';
 import {createExtensionMetadataLocaleFiles} from '@/src/core/i18n/bundles';
 import productDescriptions from '@/src/core/i18n/messages/product-descriptions.json';
 import brandTaglines from '@/src/core/i18n/messages/brand-taglines.json';
-import {createUserscriptMetadata} from '@/userscript/metadata';
+
 
 const root = resolve(__dirname, '..');
 const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
@@ -47,20 +47,6 @@ describe('localized installation and publication descriptions', () => {
         }
     });
 
-    it('keeps userscript installation identity while providing localized functional descriptions', () => {
-        const metadata = createUserscriptMetadata({version: '2.0.2'});
-        expect(metadata).toContain('// @name         FluentRead-流畅阅读\n');
-        expect(metadata).toContain('// @namespace    https://fr.unmeta.cn/\n');
-        expect(metadata).toContain(`// @description  ${productDescriptions['en-US']}\n`);
-        expect(metadata).toContain(`// @description:zh ${productDescriptions['zh-CN']}\n`);
-        for (const [language, description] of Object.entries(productDescriptions)) {
-            const locale = language === 'zh-CN' || language === 'zh-TW' ? language : language.split('-')[0];
-            expect(metadata).toContain(`// @description:${locale} ${description}\n`);
-        }
-        const directives = metadata.match(/^\/\/ @description(?::[^ ]+)? /gmu);
-        expect(directives).toHaveLength(UI_LANGUAGE_OPTIONS.length + 2);
-    });
-
     it('keeps English and Chinese store short descriptions in the listing language', () => {
         expect(JSON.parse(read('package.json')).description).toBe(productDescriptions['en-US']);
         for (const [locale, language] of [['en', 'en-US'], ['zh-CN', 'zh-CN']] as const) {
@@ -77,7 +63,9 @@ describe('localized installation and publication descriptions', () => {
         const directory = createMetadataFixture();
         try {
             const {verifyLocalizedExtensionMetadata} = await metadataVerifier();
-            const expectedLocales = ['en', 'es', 'fr', 'ja', 'ko', 'ru', 'zh_CN', 'zh_TW'];
+            const expectedLocales = UI_LANGUAGE_OPTIONS.map(({value}) => (
+                value === 'zh-CN' ? 'zh_CN' : value === 'zh-TW' ? 'zh_TW' : value.split('-')[0]
+            )).sort();
             const {action, ...metadataFields} = metadataManifest;
             expect(await verifyLocalizedExtensionMetadata(directory, metadataManifest)).toEqual(expectedLocales);
             expect(await verifyLocalizedExtensionMetadata(directory, {...metadataFields, manifest_version: 2, browser_action: action})).toEqual(expectedLocales);
@@ -91,14 +79,14 @@ describe('localized installation and publication descriptions', () => {
         const directory = createMetadataFixture();
         try {
             const {verifyLocalizedExtensionMetadata} = await metadataVerifier();
-            const japaneseFile = resolve(directory, '_locales/ja/messages.json');
-            writeFileSync(japaneseFile, JSON.stringify({extensionDescription: {message: productDescriptions['ja-JP']}}));
+            const englishFile = resolve(directory, '_locales/en/messages.json');
+            writeFileSync(englishFile, JSON.stringify({extensionDescription: {message: productDescriptions['en-US']}}));
             await expect(verifyLocalizedExtensionMetadata(directory, metadataManifest)).rejects.toThrow('缺少本地化扩展名称');
-            writeFileSync(japaneseFile, JSON.stringify({extensionName: {message: 'FluentRead'}, extensionDescription: {message: 'Old slogan'}}));
+            writeFileSync(englishFile, JSON.stringify({extensionName: {message: 'FluentRead'}, extensionDescription: {message: 'Old slogan'}}));
             await expect(verifyLocalizedExtensionMetadata(directory, metadataManifest)).rejects.toThrow('扩展说明缺失、漂移');
-            writeFileSync(japaneseFile, JSON.stringify({extensionName: {message: 'FluentRead'}, extensionDescription: {message: productDescriptions['ja-JP']}}));
+            writeFileSync(englishFile, JSON.stringify({extensionName: {message: 'FluentRead'}, extensionDescription: {message: productDescriptions['en-US']}}));
             await expect(verifyLocalizedExtensionMetadata(directory, metadataManifest)).rejects.toThrow('工具栏提示缺失');
-            rmSync(resolve(directory, '_locales/ja'), {recursive: true});
+            rmSync(resolve(directory, '_locales/en'), {recursive: true});
             await expect(verifyLocalizedExtensionMetadata(directory, metadataManifest)).rejects.toThrow('语言集合');
         } finally {rmSync(directory, {recursive: true, force: true});}
     });

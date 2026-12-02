@@ -22,15 +22,8 @@ export const EXTENSION_HOST_PERMISSIONS: readonly string[] = [
     'https://translate.google.com/*',
     'https://translate.google.co.uk/*',
     'https://translate.googleapis.com/*',
-    'https://dev.microsofttranslator.com/*',
-    'https://*.tts.speech.microsoft.com/*',
-    'https://deeplx.1stg.me/*',
-    'https://freeapi.fanyimao.cn/*',
-    'https://api.deeplx.org/*',
-    'http://localhost/*',
-    'http://127.0.0.1/*',
-    'http://*/*',
-    'https://*/*',
+    'https://translate-pa.googleapis.com/*',
+    'https://edge.microsoft.com/*',
 ];
 
 /**
@@ -89,21 +82,15 @@ export function configureStableContentUiResources(
     const stableResources = new Set([
         'icon/32.png', 'icon/48.png', 'icon/128.png',
         'content-scripts/content.css',
-        'content-scripts/neteaseMailFrame.css',
         'content-scripts/chunks/*.js',
     ]);
-    const courseStylesheet = 'content-scripts/supportedFrame.css';
-    const courseOrigin = 'https://courses.edx.org/*';
     manifest.web_accessible_resources = rules.flatMap(rule => {
         if (typeof rule === 'string') return [];
         const stable = rule.resources.filter(resource => stableResources.has(resource));
-        const course = rule.resources.includes(courseStylesheet);
-        if (stable.length === 0 && !course) return [rule];
-        const remaining = rule.resources.filter(resource => resource !== courseStylesheet && !stableResources.has(resource));
+        if (stable.length === 0) return [rule];
+        const remaining = rule.resources.filter(resource => !stableResources.has(resource));
         return [
             ...(stable.length ? [{...rule, resources: stable, use_dynamic_url: false}] : []),
-            ...(course && rule.matches?.includes(courseOrigin)
-                ? [{...rule, resources: [courseStylesheet], matches: [courseOrigin], use_dynamic_url: false}] : []),
             ...(remaining.length ? [{...rule, resources: remaining}] : []),
         ];
     });
@@ -136,7 +123,6 @@ export function createFirefoxManifest(env: Pick<ConfigEnv, 'browser'>): Partial<
     if (env.browser !== 'firefox') return {};
     return {
         // 大型材料备份需要在用户主动导出时观察下载终态；安装时不请求此权限。
-        optional_permissions: ['downloads'],
         browser_specific_settings: {
             gecko: {
                 id: '{3096bd53-3bda-4556-b076-ebf47442a5c1}',
@@ -174,11 +160,6 @@ export function createExtensionWebAccessibleResources(
 ): UserManifest['web_accessible_resources'] {
     return [
         {
-            resources: ['videoPcmWorklet.js'],
-            matches: ['<all_urls>'],
-        },
-        {
-            // 页内快捷面板只暴露 HTML；任何 iframe 都须先兑换内容脚本持有的一次性凭据，才可加载界面和配置。
             resources: ['popup.html'],
             matches: ['<all_urls>'],
         },

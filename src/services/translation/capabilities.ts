@@ -8,7 +8,6 @@
 
 import {services, servicesType} from '@/src/core/config/catalog';
 import {isNativeBatchTranslationService} from '@/src/core/config/nativeBatch';
-import {chatGPTPlanDevelopmentEnabled} from '@/src/platform/chatgpt-plan/buildMode';
 import {
     browserCapabilities,
     type BrowserCapabilities,
@@ -60,7 +59,7 @@ export function isTranslationServiceAvailable(
 ): boolean {
     if (service === services.chromeTranslator) return capabilities.browserTranslation;
     if (service === services.localTranslation) return capabilities.extensionDom;
-    if (service === services.chatgptPlan) return chatGPTPlanDevelopmentEnabled && capabilities.browser !== 'userscript';
+    if (service === services.chatgptPlan) return false;
     return true;
 }
 

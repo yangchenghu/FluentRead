@@ -91,7 +91,6 @@ import {
   subscribeFullPageTranslationProgress,
 } from '@/src/features/full-page-translation/progress';
 import {config, subscribeConfig} from '@/src/services/config/store';
-import {isFloatingBallDisabledOnSite} from '@/src/core/site-rules/domain';
 import {useUiI18n} from '@/src/ui/i18n';
 import {createProgressPanelVisibility, type ProgressPanelDisplayMode} from './progressPanelVisibility';
 import {getSafeVisualViewportRect, observeVisualViewport} from '@/src/platform/dom/visualViewport';
@@ -100,11 +99,7 @@ const progress = ref(getFullPageTranslationProgress());
 const dismissedSessionId = ref<number | null>(null);
 const animationsEnabled = ref(config.animations !== false);
 const configuredTheme = ref(config.theme || 'auto');
-function isFloatingBallEnabled(source: typeof config): boolean {
-  return source.disableFloatingBall !== true
-    && !isFloatingBallDisabledOnSite(window.location.href, source.floatingBallDisabledDomains);
-}
-const floatingBallEnabled = ref(isFloatingBallEnabled(config));
+const floatingBallEnabled = ref(false);
 const prefersDark = ref(false);
 const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const {t} = useUiI18n();
@@ -178,7 +173,6 @@ onMounted(() => {
   unsubscribeConfig = subscribeConfig((nextConfig) => {
     animationsEnabled.value = nextConfig.animations !== false;
     configuredTheme.value = nextConfig.theme || 'auto';
-    floatingBallEnabled.value = isFloatingBallEnabled(nextConfig);
   });
 });
 

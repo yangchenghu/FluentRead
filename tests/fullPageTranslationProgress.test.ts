@@ -574,10 +574,12 @@ describe('进度面板组件实时订阅与显隐', () => {
     const sessionId = startFullPageTranslationProgress();
     updateFullPageTranslationProgress(sessionId, {running: 1, queued: 0, offscreen: 12});
     vi.advanceTimersByTime(100);
-    expect(state.isVisible).toBe(false);
+    expect(state.isVisible).toBe(true);
+    expect(state.isCompact).toBe(true);
     updateFullPageTranslationProgress(sessionId, {running: 0, queued: 0, offscreen: 12});
     vi.advanceTimersByTime(1000);
-    expect(state.isVisible).toBe(false);
+    expect(state.isVisible).toBe(true);
+    expect(state.isCompact).toBe(true);
   });
 
   it('快速工作与离屏等待交替时保持展开，计数仍实时刷新', () => {
@@ -598,7 +600,8 @@ describe('进度面板组件实时订阅与显隐', () => {
     }
     updateFullPageTranslationProgress(sessionId, {running: 0, queued: 0, offscreen: 2});
     vi.advanceTimersByTime(600);
-    expect(state.isVisible).toBe(false);
+    expect(state.isVisible).toBe(true);
+    expect(state.isCompact).toBe(true);
   });
 
   it('收起、恢复原文和再次翻译立即更新展示所有权', () => {
@@ -646,7 +649,8 @@ describe('进度面板组件实时订阅与显隐', () => {
     expect(state.isVisible).toBe(true);
     expect(state.isCompact).toBe(true);
     publishConfig({...config, floatingBallDisabledDomains: ['another.test']});
-    expect(state.isVisible).toBe(false);
+    expect(state.isVisible).toBe(true);
+    expect(state.isCompact).toBe(true);
     finishFullPageTranslationProgress(sessionId);
     expect(state.isVisible).toBe(false);
   });

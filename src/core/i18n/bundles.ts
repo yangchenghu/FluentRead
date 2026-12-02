@@ -1,10 +1,10 @@
 /**
  * @file src/core/i18n/bundles.ts
  *
- * 文件职责：静态汇总中文以外六种界面语言的完整资源包，作为构建期 JSON 生成、userscript 单文件产物与测试的唯一来源。
+ * 文件职责：静态汇总中文以外界面语言的完整资源包，作为构建期 JSON 生成与测试的唯一来源。
  * 主要内容：导出包含稳定资源、旧文案词典和按语言展开的旧文案模板的 UI_LANGUAGE_BUNDLES，
- * 以及生成按需加载文件的 createUiLanguageBundleFiles、生成七语扩展名称、安装说明和工具栏提示的 createExtensionMetadataLocaleFiles。
- * 模块边界：扩展的 content、background 和扩展页面不得直接 import 本文件，否则会把六种语言重新打进每个 bundle；
+ * 以及按界面语言选项生成扩展语言包、安装说明和工具栏提示的 createUiLanguageBundleFiles / createExtensionMetadataLocaleFiles。
+ * 模块边界：扩展的 content、background 和扩展页面不得直接 import 本文件，否则会把非中文资源重新打进每个 bundle；
  * 它们通过 src/platform/i18n 按当前界面语言加载构建产物。本文件不访问浏览器 API，也不读写配置。
  */
 
@@ -33,9 +33,10 @@ export const UI_LANGUAGE_BUNDLES: Readonly<Record<RegisteredUiLanguage, UiLangua
     'es-ES': {messages: esESMessages, legacyText: esESLegacyText, legacyPatterns: createLegacyPatternSet('es-ES')},
 };
 
-/** 生成扩展产物中的语言资源文件；紧凑 JSON 解析远快于等价的 JavaScript 对象字面量。 */
+/** 生成扩展产物中的语言资源文件；精简版只打包 English 界面包，中文目录内置。 */
 export function createUiLanguageBundleFiles(): Array<{relativeDest: string; contents: string}> {
-    return (Object.keys(UI_LANGUAGE_BUNDLES) as RegisteredUiLanguage[]).map(language => ({
+    const packaged: readonly RegisteredUiLanguage[] = ['en-US'];
+    return packaged.map(language => ({
         relativeDest: getUiLanguageBundlePath(language),
         contents: JSON.stringify({
             ...UI_LANGUAGE_BUNDLES[language],
@@ -49,7 +50,7 @@ export function createExtensionMetadataLocaleFiles(): Array<{relativeDest: strin
     return UI_LANGUAGE_OPTIONS.map(({value: language}) => {
         const name = language === 'zh-CN' ? translate('common.brand', language) : UI_LANGUAGE_BUNDLES[language].messages['common.brand'];
         return {
-            relativeDest: `_locales/${language === 'zh-CN' ? 'zh_CN' : language === 'zh-TW' ? 'zh_TW' : language.split('-')[0]}/messages.json`,
+            relativeDest: `_locales/${language === 'zh-CN' ? 'zh_CN' : language.split('-')[0]}/messages.json`,
             contents: JSON.stringify({
                 extensionName: {message: name},
                 extensionDescription: {message: productDescriptions[language]},

@@ -6,7 +6,7 @@
  * - 提供 `isFastZipEnabled` 判断是否通过 `FLUENTREAD_ZIP_FAST=1` 启用本地快速打包模式；
  * - 提供 `escapeExtensionNoncharacters` 插件在 chunk 写出前将 U+FFFE/U+FFFF 转为 ASCII 转义；
  * - 提供 `resolveExtensionBuildBudget` 按浏览器与开发/生产模式计算精确磁盘体积预算；
- * - 提供 `collectStaticExtensionPublicAssets` 收集第三方许可、语言包与 PDF.js/wllama 静态资产。
+ * - 提供 `collectStaticExtensionPublicAssets` 收集界面语言包、商店元数据与仍随包发布的第三方许可。
  * 模块边界：纯构建期产物校验与静态资产清单模块，不负责 ONNX WASM 变体拼接或浏览器运行时逻辑。
  */
 import fs from 'node:fs';
@@ -14,12 +14,6 @@ import {resolve} from 'node:path';
 import {createExtensionMetadataLocaleFiles} from '../../src/core/i18n/bundles';
 import {createExtensionUiLanguageBundleFiles} from '../i18n/extensionLanguageBundles';
 import {parseStandardZip, readStandardZipEntry, type StandardZipLayout} from '../wasm/compact-extension-zip';
-import {resolveOverrideWllamaWasmPath} from '../wasm/minimal-wasm-manifest';
-import {prepareStrippedWasmFile} from '../wasm/wasm-section-strip';
-import {dictionaryScriptAssets} from './dictionary-script-build';
-import {hypothesisAssets} from './hypothesis-assets';
-import {PDFJS_DECODER_FILES} from './pdfjs-assets.mjs';
-import {resolveOnnxWasmVariant} from './wxt-manifest-helpers';
 
 export type ExtensionPublicAsset =
     | {absoluteSrc: string; relativeDest: string}
@@ -52,10 +46,7 @@ export async function finalizeExtensionZip(browser: string, zipPath: string): Pr
             if (entry.name === 'manifest.json') manifestText = content.toString('utf8');
         }
     } else {
-        const {default: JSZip} = await import('jszip');
-        const archive = await JSZip.loadAsync(bytes, {checkCRC32: true});
-        const entry = archive.file('manifest.json');
-        manifestText = entry ? await entry.async('string') : undefined;
+        throw new Error('Chrome 安装包不是可校验的标准 ZIP');
     }
     if (manifestText === undefined) throw new Error('Chrome 安装包缺少 manifest.json');
     const manifest = JSON.parse(manifestText);
@@ -94,9 +85,9 @@ export function escapeExtensionNoncharacters() {
     };
 }
 
-/** 按目标浏览器与开发/生产模式计算与原 wxt.config.ts 完全一致的磁盘产物总预算（单位：字节）。 */
+/** 精简版生产产物预算为 5 MB；开发模式保留更大的本地调试上限。 */
 export function resolveExtensionBuildBudget(
-    browser: string,
+    _browser: string,
     dev: boolean,
     devSourcemaps = process.env.FLUENTREAD_DEV_SOURCEMAPS === '1',
 ): number {
@@ -104,121 +95,25 @@ export function resolveExtensionBuildBudget(
         return devSourcemaps ? 170_000_000 : 70_000_000;
     }
 
-    const isChromium = browser === 'chrome' || browser === 'edge';
-    const baseBudget = (isChromium ? 66_327_000 : 66_125_000)
-        + (browser === 'safari' ? 9_000 : 3_000) // domRuntimeBudget
-        + 5_000 // webDavPathBudget
-        + (isChromium ? 1_000 : 0) // lightColorRecognitionBudget
-        + (isChromium ? 2_000 : 0) // connectedColorRecognitionBudget
-        + 105_500; // imageFontBudget
-
-    // MR 1（前两层瘦身）、MR 2（JSPI 原生栈切换变体）与 OCR 统一至 PaddleOCR 收紧门槛锁住瘦身成果；其余各项保持按功能独立记账。
-    const featureAdjustments = [
-        -9_000_000, // deepSlimLayer1Layer2Savings
-        resolveOnnxWasmVariant(browser) === 'jspi' ? -9_000_000 : 0, // deepSlimLayer3WasmSavings
-        -3_000_000, // ocrUnifyPaddleSavings
-        isChromium ? 171_000 : 26_000, // courseCaptionBudget
-        isChromium ? 1_988_000 : 1_956_000, // youtubeEmbedBudget
-        18_000, // aiPlatformDefaultRemovalBudget
-        42_000, // sharedWhisperBudget
-        16_000, // floatingLearningBudget
-        2_000, // githubPullListHeadingBudget
-        isChromium ? 1_000 : 0, // legacyTranslationTextBudget
-        browser === 'edge' ? 0 : 1_000, // boundaryEmojiBudget
-        12_000, // siteRuleEditorBudget
-        1_000, // epubCoveragePreviewBudget
-        30_000, // requestEvidenceBudget
-        55_000, // documentFormatsBudget
-        20_000, // pdfReadingToolsBudget
-        298_000, // hypothesisClientBudget
-        1_090_000, // dictionaryWorkspaceBudget
-        55_000, // htmlMediaSubtitleBudget
-        browser === 'chrome' ? 4_000 : 0, // translationPipelineBudget
-        12_000, // pageRuleDiagnosisBudget
-        26_000, // webArticleBudget
-        214_000, // courseSubtitleLearningBudget
-        4_000, // courseraCaptionBudget
-        16_000, // documentGlossaryCandidateBudget
-        isChromium ? 5_000 : 0, // rotatedLabelBudget
-        isChromium ? 11_000 : 8_000, // imageOcrLanguageBudget
-        1_500, // imageDirectionalRepairBudget
-        600, // imageTextLocaleBudget
-        1_200, // imageBoundarySamplingBudget
-        1_650, // imageClippedSpacingBudget
-        700, // imageSegmentationRetryBudget
-        8_100, // imageClippedGlyphBudget
-        60_000, // designSystemAndEfficiencyBudget
-        45_000, // settingsCenterRefactorAndI18nBudget
-        155_000, // multiSourceTtsOptimizationBudget
-        80_000, // documentTranslationOverhaulAndFormatsBudget
-        60_000, // mangaTranslationOptimizationBudget
-        100_000, // popupSkinStudioBudget
-        isChromium ? 650_000 : 1_100_000, // roadmapVideoDocWritingSyncOnboardingZhTwBudget
-        15_000, // localTranslationMirrorAndUiBudget
-        115_000, // inputWritingOptPostMergeBudget (PR #1484 ed7a28c1a)
-        15_000, // languageDetectionAndSkipOverhaulBudget (#1464)
-    ];
-
-    return featureAdjustments.reduce((total, delta) => total + delta, baseBudget);
+    return 5_000_000;
 }
 
-const READING_ANNOTATION_NOTICES: readonly [string, string][] = [
-    ['@faanau/kuromoji/LICENSE-2.0.txt', 'kuromoji-Apache-2.0.txt'],
-    ['@faanau/kuromoji/NOTICE.md', 'kuromoji-NOTICE.md'],
-    ['kuroshiro/LICENSE', 'kuroshiro-MIT.txt'],
-    ['pinyin-pro/LICENSE', 'pinyin-pro-MIT.txt'],
-    ['thai-rtgs/LICENSE', 'thai-rtgs-MIT.txt'],
-];
-
 const THIRD_PARTY_NOTICES: readonly [string, string][] = [
-    ['@wllama/wllama/LICENCE', 'wllama-MIT.txt'],
-    ['@noble/hashes/LICENSE', 'noble-hashes-MIT.txt'],
-    ['pdfjs-dist/LICENSE', 'pdfjs-bidi-Apache-2.0.txt'],
-    ['pdfjs-dist/cmaps/LICENSE', 'pdfjs-cmaps-Apache-2.0.txt'],
-    ['pdfjs-dist/standard_fonts/LICENSE_FOXIT', 'pdfjs-foxit-BSD.txt'],
-    ['pdfjs-dist/standard_fonts/LICENSE_LIBERATION', 'pdfjs-liberation-OFL.txt'],
-    ['bidi-js/LICENSE.txt', 'bidi-js-MIT.txt'],
-    ['ppu-paddle-ocr/LICENSE', 'ppu-paddle-ocr-MIT.txt'],
+    ['franc-min/license', 'franc-min-MIT.txt'],
+    ['defuddle/LICENSE', 'defuddle-MIT.txt'],
+    ['entities/LICENSE', 'entities-BSD-2-Clause.txt'],
 ];
 
-/** 收集除 ONNX 变体与 Safari 后台页外的全部扩展公共静态资源与第三方许可文件。 */
+/** 收集精简版扩展仍需随包发布的界面语言包、商店元数据与第三方许可。 */
 export function collectStaticExtensionPublicAssets(projectRoot: string): ExtensionPublicAsset[] {
-    const files: ExtensionPublicAsset[] = [
-        ...hypothesisAssets(projectRoot),
-        ...dictionaryScriptAssets(projectRoot),
-        // 仅保留本地算法的许可；日语词典与印地语语言数据首次使用时下载校验并缓存。
-        ...READING_ANNOTATION_NOTICES.map(([source, destination]) => ({
-            absoluteSrc: resolve(projectRoot, 'node_modules', source),
-            relativeDest: `third-party-notices/${destination}`,
-        })),
-        // 非中文界面文案：en-US 保持完整本地文件，其余五语按固定远程基线生成紧凑 delta-v1 增量包，运行时经国内外多镜像校验并缓存基线后无损合并。
+    return [
         ...createExtensionUiLanguageBundleFiles(projectRoot),
-        // 安装名称、功能说明和工具栏提示由浏览器按界面语言解析，复用七语资源。
         ...createExtensionMetadataLocaleFiles(),
-        ...THIRD_PARTY_NOTICES.map(([source, destination]) => ({
-            absoluteSrc: resolve(projectRoot, 'node_modules', source),
-            relativeDest: `third-party-notices/${destination}`,
-        })),
-        ...PDFJS_DECODER_FILES.map((file) => {
-            const rawPath = resolve(projectRoot, 'node_modules/pdfjs-dist/wasm', file);
-            return {
-                absoluteSrc: file.endsWith('.wasm') ? prepareStrippedWasmFile(projectRoot, rawPath, `pdfjs-${file}`) : rawPath,
-                relativeDest: `pdfjs/wasm/${file}`,
-            };
+        ...THIRD_PARTY_NOTICES.flatMap(([source, destination]) => {
+            const absoluteSrc = resolve(projectRoot, 'node_modules', source);
+            return fs.existsSync(absoluteSrc)
+                ? [{absoluteSrc, relativeDest: `third-party-notices/${destination}`}]
+                : [];
         }),
-        {
-            absoluteSrc: resolve(fs.realpathSync(resolve(projectRoot, 'node_modules/ppu-paddle-ocr')), '../ppu-ocv/LICENSE'),
-            relativeDest: 'third-party-notices/ppu-ocv-MIT.txt',
-        },
-        {
-            absoluteSrc: prepareStrippedWasmFile(
-                projectRoot,
-                resolveOverrideWllamaWasmPath() ?? resolve(projectRoot, 'node_modules/@wllama/wllama/esm/wasm/wllama.wasm'),
-                'wllama.wasm',
-            ),
-            relativeDest: 'fluent-read-ai/wllama.wasm',
-        },
     ];
-
-    return files;
 }

@@ -2,7 +2,7 @@
  * @file src/core/i18n/language.ts
  *
  * 文件职责：提供不依赖具体文案资源的界面语言领域规则。
- * 主要内容：声明默认语言、八语可选语言列表及多语言显示名称、存储值归一化、浏览器区域语言映射（含 zh-TW/zh-HK/zh-MO/zh-Hant 到繁體中文的识别）和按需资源包路径，让配置模型与运行时加载器可以复用语言契约而不把整套 UI 文案打进后台或纯配置 bundle。
+ * 主要内容：声明默认语言、精简版 zh-CN/en-US 可选语言列表及多语言显示名称、存储值归一化、浏览器区域语言映射和按需资源包路径，让配置模型与运行时加载器可以复用语言契约而不把整套 UI 文案打进后台或纯配置 bundle。
  * 模块边界：这里只处理语言标识；资源查找和文本翻译由 i18n/index.ts 负责。
  */
 
@@ -21,13 +21,7 @@ export function getUiLanguageBundlePath(language: RegisteredUiLanguage): string 
 
 export const UI_LANGUAGE_OPTIONS = [
     {value: 'zh-CN', labelKey: 'language.zhCN'},
-    {value: 'zh-TW', labelKey: 'language.zhTW'},
     {value: 'en-US', labelKey: 'language.enUS'},
-    {value: 'ja-JP', labelKey: 'language.jaJP'},
-    {value: 'ko-KR', labelKey: 'language.koKR'},
-    {value: 'fr-FR', labelKey: 'language.frFR'},
-    {value: 'ru-RU', labelKey: 'language.ruRU'},
-    {value: 'es-ES', labelKey: 'language.esES'},
 ] as const satisfies ReadonlyArray<{value: UiLanguage; labelKey: string}>;
 
 const multilingualUiLanguageLabels: Readonly<Record<UiLanguage, string>> = {

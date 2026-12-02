@@ -104,7 +104,7 @@ describe('config catalog and model barrel decomposition', () => {
         expect(normalized.serviceRegion).toEqual({aliyunTranslation: 'ap-southeast-1'});
         expect(normalized.serviceRequestLimits).not.toHaveProperty('custom:orphan');
         expect(normalized.modelRequestLimits).not.toHaveProperty('custom:orphan');
-        expect(normalized.service).toBe('composite:mix');
+        expect(normalized.service).toBe('google');
         expect(normalized.videoSubtitleModeHotkeyEnabled).toBe(false);
         expect(normalized.videoSubtitleModeHotkey).toBe('Alt+M');
         expect(normalized.selectionTranslatorModeBeforeDisable).toBe('translation-only');

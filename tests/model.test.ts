@@ -215,7 +215,7 @@ describe('AI 模型编号列表', () => {
         ]);
         expect(aiServices.filter(option => option.catalogKind === 'provider')).toHaveLength(16);
         expect(servicesType.isMachine(services.freeTranslation)).toBe(true);
-        expect(defaultOption.service).toBe(services.freeTranslation);
+        expect(defaultOption.service).toBe(services.google);
     });
 
     it('为各个服务提供已核实的新文本模型，并保留原默认与旧选择', () => {
@@ -268,7 +268,7 @@ describe('AI 模型编号列表', () => {
             robot_id: {cozecom: 'retired-bot'},
         });
 
-        expect(normalized.service).toBe(services.freeTranslation);
+        expect(normalized.service).toBe(services.google);
         expect(normalized.documentService).toBe('');
         expect(normalized.videoService).toBe('');
         expect(normalized.translationCenterServices).toEqual([services.google]);
@@ -405,7 +405,7 @@ describe('AI 模型编号列表', () => {
         });
 
         expect(normalized).toMatchObject({
-            service: services.custom,
+            service: services.google,
             custom: 'http://127.0.0.1:11434/v1/chat/completions',
             model: {[services.custom]: 'local/translation-model'},
             customModel: {},
@@ -704,7 +704,7 @@ describe('AI 模型编号列表', () => {
 
         expect(normalized.customOpenAIProviders).toHaveLength(providerCount);
         expect(normalized).toMatchObject({
-            service: 'custom:1',
+            service: 'google',
             documentService: 'custom:2',
             videoService: 'custom:3',
             translationCenterServices: ['custom:1', 'custom:20', 'custom:21'],

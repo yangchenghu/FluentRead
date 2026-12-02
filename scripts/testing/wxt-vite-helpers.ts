@@ -16,14 +16,11 @@ import {scopedChineseCatalogBuildPlugin} from '../i18n/scopedChineseCatalogPlugi
 
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
-const SUBFRAME_CONTENT_SCRIPT_NAMES = new Set(['youtubeEmbed', 'videoSubtitleFrame', 'supportedFrame', 'neteaseMailFrame']);
+const SUBFRAME_CONTENT_SCRIPT_NAMES = new Set<string>();
 export const SHARED_CONTENT_SCRIPT_NAMES: ReadonlySet<string> = new Set([
     'content',
-    'supportedFrame',
-    'neteaseMailFrame',
-    'videoSubtitleFrame',
 ]);
-const SHADOW_UI_CONTENT_SCRIPT_NAMES = new Set(['content', 'neteaseMailFrame']);
+const SHADOW_UI_CONTENT_SCRIPT_NAMES = new Set(['content']);
 const VIRTUAL_ISOLATED_CS_PREFIX = '\0virtual:wxt-content-script-isolated-world-entrypoint?';
 const WXT_SHADOW_ROOT_MODULE = /[\\/]wxt[\\/]dist[\\/]utils[\\/]content-script-ui[\\/]shadow-root\.mjs$/u;
 const WXT_CUSTOM_EVENTS_MODULE = /[\\/]wxt[\\/]dist[\\/]utils[\\/]internal[\\/]custom-events\.mjs$/u;
@@ -34,12 +31,7 @@ const SUBFRAME_CATALOG_HOSTS: Readonly<Record<string, readonly string[]>> = {
     supportedFrame: ['hf.space', 'disqus.com', 'www.kaggleusercontent.com', 'mail.qq.com', 'courses.edx.org'],
 };
 const BRIDGE_OR_WORKLET_NAMES = new Set([
-    'bilibiliCaptionBridge',
     'shadowBridge',
-    'xVideoBridge',
-    'youtubeBridge',
-    'youtubeEmbedBridge',
-    'videoPcmWorklet',
 ]);
 
 function isAllBridgesOrWorklet(entrypoints: readonly {name?: string}[]): boolean {

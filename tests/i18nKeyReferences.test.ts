@@ -12,7 +12,7 @@ import {selectionDictionaryMessages} from '@/src/core/i18n/messages/selectionDic
 describe('稳定 i18n key 的生产调用契约', () => {
     it('真实源码的可枚举 key 均存在，字面参数完整', () => {
         const audit = collectUiMessageReferences(process.cwd());
-        expect(audit.references.length).toBeGreaterThan(700);
+        expect(audit.references.length).toBeGreaterThan(40);
         expect(auditUiMessageReferences(audit.references, zhCNMessages)).toEqual([]);
     }, 30_000);
 
