@@ -1,0 +1,72 @@
+name: Chrome package
+
+# 为精简版构建 Chrome 扩展 zip，作为 Actions 产物下载；只在 Actions 页面手动触发，
+# 不随推送自动运行，不发布到商店，也不创建 Release。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-package-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUENTREAD_TEST_MAX_WORKERS: 2
+  FLUENTREAD_TEST_CONCURRENCY: 1
+  FLUENTREAD_DISABLE_BROWSER_RUNNER: 1
+  NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Prepare locked build tools
+        run: |
+          pnpm rebuild esbuild
+          pnpm exec wxt prepare
+      - name: Check types
+        run: pnpm compile
+      - name: Build Chrome zip
+        run: pnpm zip
+      - name: Read package version
+        id: version
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fluent-read-${{ steps.version.outputs.version }}-chrome-${{ github.sha }}
+          path: .output/*-chrome.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # 测试结果单独展示，不阻塞出包。
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Prepare locked build tools
+        run: |
+          pnpm rebuild esbuild
+          pnpm exec wxt prepare
+      - run: pnpm test

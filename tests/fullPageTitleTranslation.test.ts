@@ -268,7 +268,7 @@ describe('全文翻译的页面标题', () => {
         hooks.shouldSkip.mockReturnValue(true);
         startFullPageTitleTranslation({...snapshot as object, excludedLanguages: ['zh-Hant']} as never);
         await vi.advanceTimersByTimeAsync(500);
-        expect(hooks.shouldSkip).toHaveBeenCalledWith(ORIGINAL, 'zh-Hans', ['zh-Hant']);
+        expect(hooks.shouldSkip).toHaveBeenCalledWith(ORIGINAL, 'zh-Hans', ['zh-Hant'], (snapshot as {sourceLanguage?: string}).sourceLanguage);
         expect(hooks.translateText).not.toHaveBeenCalled();
         expect(currentTitle).toBe(ORIGINAL);
     });

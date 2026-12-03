@@ -1,7 +1,7 @@
 <!--
  @file src/app/popup/PopupApp.vue
- 文件职责：实现精简版设置页，提供目标语言、翻译服务、显示模式和专有名词配置。
- 主要内容：以品牌头部、提示条和设置卡片组织配置；目标语言用原生下拉，服务与显示方式用分段选择；配置变更通过 requestConfigPatch 立即持久化并显示保存状态。专有名词面板复用既有术语库配置。翻译由工具栏图标左键切换，本页不发起页面翻译。
+ 文件职责：实现精简版设置页，提供源语言、目标语言、翻译服务、显示模式和专有名词配置。
+ 主要内容：以品牌头部、提示条和设置卡片组织配置；源语言（含自动检测，指定后只翻译被可信识别为该语言的文本）与目标语言用原生下拉，服务与显示方式用分段选择；配置变更通过 requestConfigPatch 立即持久化并显示保存状态。专有名词面板复用既有术语库配置。翻译由工具栏图标左键切换，本页不发起页面翻译。
  模块边界：组件编排设置 UI；不实现翻译 provider、content 挂载或工具栏点击。
 -->
 <template>
@@ -32,6 +32,16 @@
         </header>
 
         <div class="popup-card-body">
+          <label class="popup-row">
+            <span>{{ t('popup.sourceLanguage') }}</span>
+            <div class="popup-select">
+              <select :value="config.from" :disabled="busy" @change="persist({from: ($event.target as HTMLSelectElement).value})">
+                <option value="auto">{{ t('glossary.autoLanguage') }}</option>
+                <option v-for="item in languages" :key="item.value" :value="item.value">{{ item.label }}</option>
+              </select>
+            </div>
+          </label>
+
           <label class="popup-row">
             <span>{{ t('popup.targetLanguage') }}</span>
             <div class="popup-select">

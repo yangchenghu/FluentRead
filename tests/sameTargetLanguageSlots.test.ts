@@ -384,7 +384,7 @@ describe('原始槽的补充证据与快照', () => {
     });
 
     it('AI 组包前只检测原始槽，异序证据按原索引回填，等待时的输入与配置变化不污染请求', async () => {
-        Object.assign(runtime.config, {service: 'openai', from: 'ja', to: 'en', excludedLanguages: ['fr']});
+        Object.assign(runtime.config, {service: 'openai', from: 'de', to: 'en', excludedLanguages: ['fr']});
         const first = deferredBoolean(); const second = deferredBoolean();
         runtime.preflight.mockImplementation(text => text === unknownEnglish ? first.promise
             : text === otherUnknownEnglish ? second.promise : Promise.resolve(false));
@@ -392,7 +392,7 @@ describe('原始槽的补充证据与快照', () => {
         const snapshot = captureFullPageTranslationConfig();
         const request = translateTextSlots(inputs, snapshot);
         inputs[0] = 'mutated';
-        Object.assign(runtime.config, {from: 'de', to: 'zh-Hans', excludedLanguages: ['de']});
+        Object.assign(runtime.config, {from: 'ja', to: 'zh-Hans', excludedLanguages: ['de']});
         second.resolve(false);
         await Promise.resolve();
         expect(runtime.requests).toEqual([]);
@@ -402,7 +402,7 @@ describe('原始槽的补充证据与快照', () => {
         expect(submitted()).toEqual([german, otherUnknownEnglish]);
         expect(runtime.requests).toHaveLength(1);
         expect(runtime.requests[0]?.options).toMatchObject({skipLanguageDetection: true,
-            validateTranslationSlots: true, sourceLanguage: 'ja', targetLanguage: 'en', excludedLanguages: ['fr']});
+            validateTranslationSlots: true, sourceLanguage: 'de', targetLanguage: 'en', excludedLanguages: ['fr']});
     });
 
     it.each([true, false])('等待原槽证据期间取消，迟到 skip=%s 不请求也不登记会话缓存', async skip => {

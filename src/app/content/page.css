@@ -1,7 +1,7 @@
 /**
  * @file src/app/content/page.css
  * 文件职责：定义内容脚本直接注入宿主文档的 FluentRead 专属视觉状态，覆盖翻译占位、重试、图片覆盖层、输入框反馈、已翻译提示框的鼠标命中保护与双语逐句高亮。
- * 主要内容：包含轻量个人校订来源文字、错误原因与重试控件、图片翻译按钮和 canvas、输入框状态提示、显式换行源文行容器、GitHub ListView 空行修复与论文入口的窄屏排版；段落 loading 已由自带 Shadow Root 的组件隔离。
+ * 主要内容：包含轻量个人校订来源文字、错误原因与重试控件、图片翻译按钮和 canvas、输入框状态提示、显式换行源文行容器、flex/grid 纯文本行容器的收缩与居中、GitHub ListView 空行修复与论文入口的窄屏排版；段落 loading 已由自带 Shadow Root 的组件隔离。
  * 模块边界：选择器均以 fluent 前缀或受控状态类约束，不承担 Shadow UI 组件主题，也不决定何时添加类名；双语译文容器与译文样式预设统一在 src/ui/styles/translation-display.css，由 pageStyles 一并注入。
  */
 /* 内容脚本注入到宿主页面的 FluentRead 专属样式。 */
@@ -299,6 +299,16 @@
     width: 100%;
     max-width: 100%;
     vertical-align: top;
+}
+
+/* flex/grid 宿主（按钮、标签等）中唯一的纯文本项由宿主对齐规则摆放；整行宽度会让
+ * 居中按钮里的原文与译文贴左。按内容收缩，并在宿主居中时让两行文字也居中。 */
+.fluent-read-source-line.fluent-read-layout-line[data-fr-translation-segment="true"] {
+    width: auto;
+}
+
+.fluent-read-layout-line[data-fr-layout-center="true"] {
+    text-align: center;
 }
 
 /* GitHub ListView 的行内标题后有带 padding 的空徽标占位符。块级译文会拆开

@@ -2,7 +2,7 @@
   "name": "FluentRead-流畅阅读",
   "description": "Full-page webpage translation with free Google and Microsoft engines.",
   "private": true,
-  "version": "0.0.44",
+  "version": "0.0.44.1",
   "userscriptVersion": "2.0.2",
   "type": "module",
   "engines": {

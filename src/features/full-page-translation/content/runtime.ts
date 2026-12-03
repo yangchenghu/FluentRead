@@ -682,7 +682,7 @@ export async function translateTarget(candidate: TranslationCandidate, displayMo
             : candidateSourceText(candidate, core, {...candidateProtectionOptions, includeInlineCodeForLanguage: true});
         if (shouldSkipTranslationForTarget(
             detectionSource,
-            translationConfig.targetLanguage, translationConfig.excludedLanguages,
+            translationConfig.targetLanguage, translationConfig.excludedLanguages, translationConfig.sourceLanguage,
         )) {
             return {kind: 'unchanged' as const, source: extracted};
         }

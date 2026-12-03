@@ -79,7 +79,7 @@ export async function tryTranslateInlineCodeSentence(
         return entries.some(entry => protectGlossaryText(source, [entry]).tokens.length > 0);
     };
     if (glossaryRequiresProtection()) return null;
-    if (shouldSkipTranslationForTarget(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages)
+    if (shouldSkipTranslationForTarget(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages, snapshot.sourceLanguage)
         || await shouldSkipTranslationWithEvidence(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages, signal)) {
         throwIfAborted(signal);
         onLanguageSkipped?.();

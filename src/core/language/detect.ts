@@ -2,7 +2,7 @@
  * @file src/core/language/detect.ts
  *
  * 文件职责：提供各翻译入口共用的语言判断公开 API，把与目标无关的文本识别结论和配置中的目标语言、排除语言按同一规则比较。
- * 主要内容：detectlang 返回规范语言代码，可信识别优先、否则给出统计最佳猜测或混合正文的 franc-min 整体排序，普通话无法确定简繁时返回 cmn、没有正文证据时返回 und；shouldSkipTranslationForTarget 只在文本无字母或整段被可信识别为目标语言/任一排除语言时跳过，未知、混合与夹带外语句子一律保留翻译，并避免热路径数组分配；detectChineseScript 报告可信的单一中文书写体系；划词与翻译卡片额外按纯 Han 选区跳过中文目标；从 confidence.ts 转出 Chrome 现代语言检测的最低置信度边界。可核对的公开符号包括 detectlang、shouldSkipTranslationForTarget、isTextInLanguage、detectChineseScript、shouldSkipChineseSelection、MIN_CHROME_LANGUAGE_CONFIDENCE。
+ * 主要内容：detectlang 返回规范语言代码，可信识别优先、否则给出统计最佳猜测或混合正文的 franc-min 整体排序，普通话无法确定简繁时返回 cmn、没有正文证据时返回 und；shouldSkipTranslationForTarget 只在文本无字母、整段被可信识别为目标语言/任一排除语言，或已指定源语言而整段被可信识别为其他语言时跳过，未知、混合与夹带外语句子一律保留翻译，并避免热路径数组分配；detectChineseScript 报告可信的单一中文书写体系；划词与翻译卡片额外按纯 Han 选区跳过中文目标；从 confidence.ts 转出 Chrome 现代语言检测的最低置信度边界。可核对的公开符号包括 detectlang、shouldSkipTranslationForTarget、isTextInLanguage、detectChineseScript、shouldSkipChineseSelection、MIN_CHROME_LANGUAGE_CONFIDENCE。
  * 模块边界：本文件属于 core 领域层，只组合 identify.ts 与 codes.ts 的纯规则，并保留 confidence.ts 的同名阈值出口；不读取浏览器存储、页面 lang 或配置，不发起网络请求，也不挂载 Vue/WXT 入口，是否强制翻译等交互语义由调用方决定。
  */
 
@@ -41,11 +41,13 @@ export function isTextInLanguage(origin: string, language: string): boolean {
 /**
  * 同语言预检只能省请求，绝不能让不确定文本静默漏译。目标语言和排除语言共用同一识别结论与代码比较；
  * 没有字母的文本无需翻译；短歧义词、专有名词、纯共享汉字、混合文字和夹带外语句子都返回 false。
+ * 指定源语言（非 auto）时，被可信识别为其他语言的文本同样保留原文；未知与混合文本仍照常翻译。
  */
 export function shouldSkipTranslationForTarget(
     origin: string,
     targetLanguage: string,
     excludedLanguages: readonly string[] = [],
+    sourceLanguage?: string,
 ): boolean {
     const identification = identifyTextLanguage(origin);
     if (identification.status === 'empty') return true;
@@ -55,6 +57,10 @@ export function shouldSkipTranslationForTarget(
         for (const excluded of excludedLanguages) {
             if (isLanguageCodeMatch(detected, excluded)) return true;
         }
+    }
+    const source = sourceLanguage?.trim();
+    if (source && source.toLowerCase() !== 'auto') {
+        return !identification.languages.some(detected => isLanguageCodeMatch(detected, source));
     }
     return false;
 }

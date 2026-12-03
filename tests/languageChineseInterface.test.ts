@@ -30,6 +30,15 @@ describe('中文操作和状态语境', () => {
         expect(shouldSkipTranslationForTarget(text, 'en', [target])).toBe(true);
     });
 
+    it('指定源语言后跳过可信识别的其他语言，未知文本仍翻译', () => {
+        expect(shouldSkipTranslationForTarget('正在下載', 'zh-CN', [], 'en')).toBe(true);
+        expect(shouldSkipTranslationForTarget('正在下載', 'zh-CN', [], 'auto')).toBe(false);
+        expect(shouldSkipTranslationForTarget('正在下載', 'zh-CN', [], 'zh-TW')).toBe(false);
+        expect(shouldSkipTranslationForTarget('The download is still in progress.', 'zh-CN', [], 'en')).toBe(false);
+        expect(shouldSkipTranslationForTarget('The download is still in progress.', 'zh-CN', [], 'zh-TW')).toBe(true);
+        expect(shouldSkipTranslationForTarget('GPT-4o', 'zh-CN', [], 'en')).toBe(false);
+    });
+
     it.each(['下一步', '上一步', '登出', '正在更新', '已保存'])('同形中文 %s 可同时属于简繁目标', text => {
         expect(identifyTextLanguage(text)).toMatchObject({status: 'identified', languages: ['zh-Hans', 'zh-Hant']});
         expect(shouldSkipTranslationForTarget(text, 'zh-Hans')).toBe(true);

@@ -50,7 +50,7 @@ async function translateCurrentTitle(active: TitleTranslationState): Promise<voi
     const {prefix, body} = splitLeadingUnreadBadge(source);
     if (!body.trim()) return;
     // 与正文一致：已是目标语言或命中会话排除列表的标题不再发请求。
-    if (shouldSkipTranslationForTarget(body, active.snapshot.targetLanguage, active.snapshot.excludedLanguages)) return;
+    if (shouldSkipTranslationForTarget(body, active.snapshot.targetLanguage, active.snapshot.excludedLanguages, active.snapshot.sourceLanguage)) return;
 
     let translated: string;
     try {

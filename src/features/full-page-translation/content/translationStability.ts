@@ -101,6 +101,7 @@ interface CompletionConfig {
     service: string;
     targetLanguage: string;
     excludedLanguages?: readonly string[];
+    sourceLanguage?: string;
 }
 export function createAcceptedUnchangedCompletion(owner: HTMLElement, candidate: TranslationCandidate,
     state: TranslationState, generation: number, sources: readonly string[], outputs: readonly string[],
@@ -116,7 +117,7 @@ export function createAcceptedUnchangedCompletion(owner: HTMLElement, candidate:
         // 三美元公式会由请求链在本地回填，不能据此认证 provider 的相同结果。
         sources[0]!.includes('$$$') ||
         !hasDistinctTranslation('', outputs[0]) || hasDistinctTranslation(sources[0]!, outputs[0]) ||
-        shouldSkipTranslationForTarget(sources[0]!, config.targetLanguage, config.excludedLanguages) ||
+        shouldSkipTranslationForTarget(sources[0]!, config.targetLanguage, config.excludedLanguages, config.sourceLanguage) ||
         // 长未知正文可能由补充预检在本地回填，单凭同值结果不能证明 provider 已返回。
         getSupplementalLanguageCandidate(sources[0]!) !== undefined ||
         !['freeTranslation', 'microsoft', 'google'].includes(config.service)) return undefined;

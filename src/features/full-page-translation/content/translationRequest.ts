@@ -59,7 +59,7 @@ export {
 /** 文本槽与整段候选、标题使用同一目标/排除语言判断；是否配置排除语言不改变识别深度。 */
 function shouldKeepOriginalSlot(origin: string, snapshot: FullPageTranslationConfigSnapshot): boolean {
     return Boolean(origin.trim())
-        && shouldSkipTranslationForTarget(origin, snapshot.targetLanguage, snapshot.excludedLanguages);
+        && shouldSkipTranslationForTarget(origin, snapshot.targetLanguage, snapshot.excludedLanguages, snapshot.sourceLanguage);
 }
 
 function restoreSkippedSlots(

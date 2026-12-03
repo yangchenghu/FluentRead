@@ -240,10 +240,10 @@ describe('设置页打开专有名词面板', () => {
         expect(document.querySelector('.popup-action')).toBeNull();
         expect(document.querySelector('.popup-hint')?.textContent).toBe('popup.settings.hint');
         const labels = [...document.querySelectorAll('.popup-row span')].map((node) => node.textContent);
-        expect(labels).toEqual(['popup.targetLanguage', 'popup.translationService', 'popup.displayMode']);
+        expect(labels).toEqual(['popup.sourceLanguage', 'popup.targetLanguage', 'popup.translationService', 'popup.displayMode']);
         expect(document.querySelector('.popup-glossary-open')?.textContent).toContain('popup.glossary.title');
         expect(document.querySelector('.popup-glossary-open')?.textContent).toContain('glossary.entryCount');
-        expect(document.querySelectorAll('select')).toHaveLength(1);
+        expect(document.querySelectorAll('select')).toHaveLength(2);
         expect(document.querySelectorAll('.popup-segmented')).toHaveLength(2);
         expect(document.querySelectorAll('.popup-segmented input[type="radio"]')).toHaveLength(4);
         document.querySelector('.popup-glossary-open')!.dispatchEvent(new dom.window.Event('click', {bubbles: true}));

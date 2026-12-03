@@ -265,7 +265,7 @@ export async function createTranslationRequest(
     } else if (parts.length > 1 && !source) {
         const detectionText = extractTranslationText(node, core.shouldStayOriginal, ignoredExtensionElement,
             {...protectionOptions, includeInlineCodeForLanguage: true});
-        if (shouldSkipTranslationForTarget(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages)
+        if (shouldSkipTranslationForTarget(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages, snapshot.sourceLanguage)
             || ('shouldSkipTranslationWithEvidence' in translationRequest
                 && await translationRequest.shouldSkipTranslationWithEvidence(detectionText, snapshot.targetLanguage, snapshot.excludedLanguages, signal))) {
             return finish(origins);

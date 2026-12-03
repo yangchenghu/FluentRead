@@ -63,6 +63,8 @@ describe('纯文本 flex/grid 双语译文共用原布局项', () => {
                     expect(result.synthetic).toBe(true);
                     expect(result.node).not.toBe(source);
                     expect(result.node.classList.contains('fluent-read-source-line')).toBe(true);
+                    expect(result.node.classList.contains('fluent-read-layout-line')).toBe(true);
+                    expect(result.node.hasAttribute('data-fr-layout-center')).toBe(false);
                     expect(source.childNodes).toHaveLength(1);
                     expect(source.firstChild).toBe(result.node);
                     expect([...result.node.childNodes]).toEqual(originalNodes);
@@ -95,6 +97,16 @@ describe('纯文本 flex/grid 双语译文共用原布局项', () => {
                 }
             });
         });
+
+    it.each(layouts)('居中的纯文本%s按钮让共同行容器继承居中', display => {
+        const centering = display.endsWith('grid') ? 'justify-items:center' : 'justify-content:center';
+        withRealm(`<div id="source" style="display:${display};${centering}">Read this source.<!--source anchor--> Keep all original words.</div>`, document => {
+            const source = document.querySelector<HTMLElement>('#source')!;
+            const result = materializeCandidate(contentCandidate(source, display.startsWith('inline-')))!;
+            expect(result.node.classList.contains('fluent-read-layout-line')).toBe(true);
+            expect(result.node.getAttribute('data-fr-layout-center')).toBe('true');
+        });
+    });
 
     it.each(layouts)('仅译文模式不为纯文本%s容器创建额外布局项包装', display => {
         withRealm(`<div id="source" style="display:${display}">A readable source sentence.</div>`, document => {
