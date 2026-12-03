@@ -243,7 +243,9 @@ describe('设置页打开专有名词面板', () => {
         expect(labels).toEqual(['popup.targetLanguage', 'popup.translationService', 'popup.displayMode']);
         expect(document.querySelector('.popup-glossary-open')?.textContent).toContain('popup.glossary.title');
         expect(document.querySelector('.popup-glossary-open')?.textContent).toContain('glossary.entryCount');
-        expect(document.querySelectorAll('select')).toHaveLength(3);
+        expect(document.querySelectorAll('select')).toHaveLength(1);
+        expect(document.querySelectorAll('.popup-segmented')).toHaveLength(2);
+        expect(document.querySelectorAll('.popup-segmented input[type="radio"]')).toHaveLength(4);
         document.querySelector('.popup-glossary-open')!.dispatchEvent(new dom.window.Event('click', {bubbles: true}));
         await Vue.nextTick();
         expect(document.querySelector('.glossary-panel-stub')).not.toBeNull();

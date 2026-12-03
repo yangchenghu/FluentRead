@@ -6,5 +6,6 @@
   "popup.glossary.intro": "Indica una traducción fija. Déjalo vacío para conservar el original, por ejemplo Claude.",
   "popup.glossary.sourcePlaceholder": "Claude",
   "popup.glossary.targetPlaceholder": "Vacío para conservar el original",
-  "popup.glossary.hint": "Restaura la página y vuelve a traducir para aplicar los términos"
+  "popup.glossary.hint": "Restaura la página y vuelve a traducir para aplicar los términos",
+  "popup.glossary.limit": "Hasta {count} entradas. Elimina una entrada para añadir otra."
 }

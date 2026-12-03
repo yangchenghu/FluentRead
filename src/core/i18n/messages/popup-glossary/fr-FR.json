@@ -6,5 +6,6 @@
   "popup.glossary.intro": "Indiquez une traduction fixe. Laissez vide pour conserver l’orthographe d’origine, par exemple Claude.",
   "popup.glossary.sourcePlaceholder": "Claude",
   "popup.glossary.targetPlaceholder": "Vide = conserver l’original",
-  "popup.glossary.hint": "Restaurez la page, puis traduisez à nouveau pour appliquer les termes"
+  "popup.glossary.hint": "Restaurez la page, puis traduisez à nouveau pour appliquer les termes",
+  "popup.glossary.limit": "Jusqu’à {count} entrées. Supprimez une entrée pour en ajouter une autre."
 }

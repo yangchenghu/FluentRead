@@ -6,5 +6,6 @@
   "popup.glossary.intro": "訳語を指定します。空欄にすると原文のまま残します。例：Claude。",
   "popup.glossary.sourcePlaceholder": "Claude",
   "popup.glossary.targetPlaceholder": "空欄で原文を保持",
-  "popup.glossary.hint": "反映するにはページを原文に戻してから、もう一度翻訳してください"
+  "popup.glossary.hint": "反映するにはページを原文に戻してから、もう一度翻訳してください",
+  "popup.glossary.limit": "最大 {count} 件です。追加するには古い項目を削除してください。"
 }

@@ -6,5 +6,6 @@
   "popup.glossary.intro": "Задайте фиксированный перевод. Оставьте поле пустым, чтобы сохранить оригинал, например Claude.",
   "popup.glossary.sourcePlaceholder": "Claude",
   "popup.glossary.targetPlaceholder": "Пусто — оставить оригинал",
-  "popup.glossary.hint": "Сначала верните исходный текст страницы, затем переведите снова"
+  "popup.glossary.hint": "Сначала верните исходный текст страницы, затем переведите снова",
+  "popup.glossary.limit": "Не более {count} записей. Удалите старую запись, чтобы добавить новую."
 }

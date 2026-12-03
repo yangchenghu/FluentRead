@@ -6,5 +6,6 @@
   "popup.glossary.intro": "指定固定譯法。譯文留空則保留原文，例如 Claude。",
   "popup.glossary.sourcePlaceholder": "Claude",
   "popup.glossary.targetPlaceholder": "留空則不翻譯",
-  "popup.glossary.hint": "已翻譯的頁面需先還原原文，再翻譯一次"
+  "popup.glossary.hint": "已翻譯的頁面需先還原原文，再翻譯一次",
+  "popup.glossary.limit": "最多 {count} 條，刪除舊詞條後可繼續新增"
 }
