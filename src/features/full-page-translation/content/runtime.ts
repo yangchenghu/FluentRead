@@ -3,7 +3,7 @@
  * 文件职责：实现全文翻译的页面级会话引擎，负责候选发现、可见性调度、批量请求、动态 DOM 重扫、失败重试、缓存复用和恢复原文；显式翻译与增量扫描共用 man7 手册段落准备，完整恢复与卸载清理对应包装。
  * 主要内容：请求与重试按候选范围读取当前网站禁译覆盖；已提交与在途结果复用原译文槽同步当前网站或全局显示模式，显式快捷覆盖保持冻结；精确相同译文和有同目标语言证据的排版回显保留原文且不重复展示；以增量计数发布完成与失败摘要，仅对本会话失败目标重试和定位；维护 FullPageSession、AbortController、Intersection/Mutation 观察器、弹窗优先调度、精确属性写入过滤、候选所有权和生命周期重试；对变化来源等待安静窗口、跳过持续变化的计数，并清理延迟重扫，只有真实宿主删除启动候选与断连观察根回收，重连前保留已排队 DOM 记录，实际翻译 owner 通过公共端口为其开放根安装译文样式，SPA 切换刷新全部活观察根的站点属性依赖，同批重复属性变化只处理一次；按时间片派发并在全文结果提交前让出主线程，合并同段 DOM 写入并在重挂时复用同批布局读数与单文本来源快照；合成行内段在延迟 loading 前后都按精确来源节点、HTML 和 Text 槽识别自身迁移；已拥有状态的发现候选直接登记复验，取消记录命中后才提取原文，避免整批重扫重复计算熔断签名；连续滚动时限频派发当前可见候选，空闲后恢复预取，按阅读进度撤回离开预取区的待派发候选，冻结请求/展示配置与识别范围，在弹窗关闭后继续正文，按实际节点阶段发布进度及工具栏结果；悬浮按候选停留而非每次移动计时，同段复用冻结的独立服务与快捷方案配置，到期复验最新命中并在路由切换取消；同目标预检对非 code 祖先且无换行的单 Text 子节点候选走快速复用，其余含多 Text 节点或行内代码的候选单独读取受保护规则约束的语言上下文，发送与渲染仍只使用可翻译文本槽；恢复单个所有者或全文时重置篇章证据，统一恢复原文并清理重挂预算及孤儿产物；向局部翻译开放单候选 translateTarget 与单个译文所有者的恢复入口。
  * 模块边界：这是 content 侧编排层，不实现 provider 协议、纯候选算法或底层状态存储；自动应用外壳许可在重试重新解析和所有者切换时保留来源，不降级为手动解析；翻译调用经 app client，发现规则来自 core/translation，渲染与状态分别交给 renderer、liveTextRender 和 state。
- * 动态保护：按钮标签属性变化重判来源，类型或提交名称失去资格时立即恢复和取消旧请求；合成段 loading 来源复验在惰性文档中复制子节点，只比较 HTML 并保留真实节点身份；独立扫描根按各自冷却就绪执行，新增就绪根可提前唤醒等待，扫描与选择均遵守时间片。
+ * 动态保护：按钮标签属性变化重判来源，类型或提交名称失去资格时立即恢复和取消旧请求；合成段 loading 来源复验在惰性文档中复制子节点，只比较 HTML 并保留真实节点身份；独立扫描根按各自冷却就绪执行，新增就绪根可提前唤醒等待，扫描与选择均遵守时间片；宿主 style 在少数值间高频往返（译文撑高容器引发的布局振荡）时，撤回所在滚动容器的译文并在本会话内停止在其中发现候选。
  * 多段准备：AI 多段开启时为一批相邻候选保留最小准备容量，实际网络请求并发继续由 client 队列和后台调度器约束。
  * 诊断接线：仅当前全文会话的真实失败进入共享分类器；成功、恢复和换路由清除，完整根扫描没有任何候选时提示无正文，目标语预检和离屏等待不影响候选存在证据。
  */
@@ -141,6 +141,7 @@ import {refreshModalSession} from './modalSession';
 import {createAttributeMutationBatch} from './attributeMutationBatch';
 import {prepareTranslationStyleRoot} from './styleRoots';
 import {createFullPageSessionState, type FullPageSession} from './fullPageSession';
+import {resolveHostLayoutOscillationScope} from './hostLayoutOscillation';
 import {createFullPageDiagnosticTracker, scheduleFullPageProgressPublish as publishFullPageProgress} from './runtimeDiagnostics';
 import {
     addCandidateOwnerKey,
@@ -975,6 +976,7 @@ function scheduleDiscoveredCandidate(session: FullPageSession, candidate: Transl
     if (getFullPageTranslationDiagnostic()?.code === 'no-content') notifyFullPageTranslationDiagnostic(undefined);
     const target = asHTMLElement(candidate.element);
     if (!session.active || !target || !target.isConnected) return;
+    if (isInsideHostLayoutOscillationRoot(session, target)) return;
     const key = getTranslationCandidateKey(candidate);
     if (isUserCancelledCandidate(session, candidate)) {
         // 用户显式取消后的恢复 mutation 仍会被全文会话观察到。丢弃重新发现的候选前
@@ -1497,6 +1499,43 @@ function resolveStatefulMutationTargets(
     return [...targets];
 }
 
+function isInsideHostLayoutOscillationRoot(session: FullPageSession, node: Node): boolean {
+    for (const root of session.hostLayoutOscillationRoots) {
+        if (!root.isConnected) session.hostLayoutOscillationRoots.delete(root);
+        else if (nodeContains(root, node)) return true;
+    }
+    return false;
+}
+
+/**
+ * 宿主按容器尺寸反复改写样式（如滚动条出现/消失导致 logo 缩放往返）时，
+ * 撤回同一滚动容器内的译文与在途请求，并在本次会话内停止在其中发现候选。
+ * 容器内没有本扩展的翻译状态时说明振荡与译文无关，不接管宿主容器。
+ */
+function capitulateHostLayoutOscillation(session: FullPageSession, element: Element): boolean {
+    const scope = resolveHostLayoutOscillationScope(element);
+    if (!scope || session.hostLayoutOscillationRoots.has(scope)) return false;
+    const targets = new Set<HTMLElement>();
+    for (const descendants of session.statefulTargetsByAncestor.values()) {
+        for (const target of descendants) if (nodeContains(scope, target)) targets.add(target);
+    }
+    if (targets.size === 0) return false;
+    session.hostLayoutOscillationRoots.add(scope);
+    for (const candidate of Array.from(session.scheduled.values())) {
+        if (nodeContains(scope, candidate.element)) forgetCandidate(session, candidate);
+    }
+    for (const target of targets) {
+        const state = getTranslationState(target);
+        unregisterSessionStatefulTarget(session, target);
+        removeScheduledForStateTarget(session, target);
+        if (!state) continue;
+        if (state.phase === 'loading') withFullPageViewportAnchor(() => discardTranslation(target, state), [target]);
+        else withFullPageViewportAnchor(() => restoreTranslation(target), [target]);
+    }
+    scheduleFullPageProgressPublish(session);
+    return true;
+}
+
 /** 结构或属性关系变化后，先取消已不在正文范围内的旧候选，再扫描新候选。 */
 function restoreStatefulTargetOutsideScope(session: FullPageSession, target: HTMLElement,
     checks?: ReturnType<typeof createTranslationMutationStabilityChecks>): boolean {
@@ -1562,6 +1601,13 @@ function processFullPageMutations(session: FullPageSession, mutations: readonly 
     for (const mutation of mutations) {
         if (isOwnTranslationMutation(mutation, loadingSyntheticChecks)) continue;
         const mutationElement = mutationTargetElement(mutation.target);
+        // 振荡探测必须看到每条 style 记录（含旧值），因此放在同检查点去重之前。
+        if (mutation.type === 'attributes' && mutation.attributeName === 'style' && mutationElement &&
+            session.hostLayoutOscillation.record(mutationElement, mutation.oldValue) &&
+            capitulateHostLayoutOscillation(session, mutationElement)) {
+            reads.invalidate();
+            continue;
+        }
         if (mutation.type === 'attributes' && mutationElement && mutation.attributeName &&
             !shouldCheckAttribute(mutationElement, mutation.attributeName)) continue;
         // spinner、译文写入和普通属性/文本变化不会让候选脱离文档。

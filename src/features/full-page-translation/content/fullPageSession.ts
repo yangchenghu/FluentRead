@@ -1,7 +1,7 @@
 /**
  * @file src/features/full-page-translation/content/fullPageSession.ts
  * 文件职责：作为一次全文翻译的状态与资源所有者，配对创建候选队列、请求取消域、动态 DOM 索引及幂等销毁。
- * 主要内容：集中声明会话数据，接收已冻结配置和观察器端口，建立独立结果、重试与用户取消记录；销毁先撤销提交资格，再取消等待、计时器、观察器和订阅，清空强引用与结果缓存并结束进度。
+ * 主要内容：集中声明会话数据，接收已冻结配置和观察器端口，建立独立结果、重试、用户取消与宿主布局振荡熔断记录；销毁先撤销提交资格，再取消等待、计时器、观察器和订阅，清空强引用与结果缓存并结束进度。
  * 模块边界：不读取全局配置、不创建页面候选、不调度 provider 或写译文 DOM；runtime 注入观察器回调及展示/来源稳定端口，requestSession 继续管理真实传输取消和缓存代次。
  */
 import type {FullPageTranslationMode} from '@/src/core/config/model';
@@ -11,6 +11,7 @@ import {createBilingualRemountCapitulationRegistry} from './bilingualRemount';
 import {clearFullPageQueueState, createFullPageQueueState, type FullPageQueueState} from './fullPageQueue';
 import type {ModalPrioritySession} from './modalSession';
 import {createFullPageRequestSessionState, disposeFullPageRequestSession, type FullPageRequestSessionState} from './requestSession';
+import {createHostLayoutOscillationDetector, type HostLayoutOscillationDetector} from './hostLayoutOscillation';
 import type {FullPageTranslationCacheEntry, FullPageTranslationConfigSnapshot} from './translationRequest';
 import type {FullPageLifecycleRetry} from './translationStability';
 import type {FullPageScrollController} from './viewportStability';
@@ -52,6 +53,10 @@ export interface FullPageSession extends FullPageRequestSessionState, ModalPrior
     scrollController: FullPageScrollController;
     /** 宿主连续拒绝 wrapper 后，对稳定边界内的同源候选停止写 DOM。 */
     bilingualRemountCapitulations: ReturnType<typeof createBilingualRemountCapitulationRegistry>;
+    /** 宿主 style 高频往返的振荡探测；译文撑高容器触发宿主布局死循环时用于熔断。 */
+    hostLayoutOscillation: HostLayoutOscillationDetector;
+    /** 已因宿主布局振荡撤回译文的容器；本次会话内不再在其中发现候选。 */
+    hostLayoutOscillationRoots: Set<Element>;
     /**
      * 本次全文会话已经请求过的翻译结果。宿主框架可能在样式/布局 mutation 后
      * 重新挂载同一段正文；此缓存避免生命周期抖动再次发出相同 provider 请求。
@@ -118,6 +123,8 @@ export function createFullPageSessionState(ports: FullPageSessionPorts): FullPag
         inFlightCandidates: new Map(),
         scrollController: ports.scrollController,
         bilingualRemountCapitulations: createBilingualRemountCapitulationRegistry(),
+        hostLayoutOscillation: createHostLayoutOscillationDetector(() => Date.now()),
+        hostLayoutOscillationRoots: new Set(),
         translationSlotCache: new Map(),
         ...createFullPageRequestSessionState(),
         draining: false,
@@ -168,6 +175,7 @@ export function createFullPageSessionState(ports: FullPageSessionPorts): FullPag
         session.inFlightCandidates.clear();
         session.userCancelledCandidates = new WeakMap();
         session.translationSlotCache.clear();
+        session.hostLayoutOscillationRoots.clear();
         session.dirtyRoots.clear();
         session.dirtyRootsBroadMode = false;
         session.activeDiscovery = null;
