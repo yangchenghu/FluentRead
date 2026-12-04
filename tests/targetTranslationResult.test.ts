@@ -52,6 +52,8 @@ describe('目标语言译文排版回显', () => {
         ['The page explains ‘don’t stop’ and keeps all the settings available for every user.', 'The page explains ‘don’t stop’ and keeps all the settings available for every user', 'en'],
         ['这个功能使用 `中 文 作为数据字段名称。', '这个功能使用 `中 文 作为数据字段名称。', 'zh-Hans'],
         ['这个功能使用“中 文作为数据字段名称。', '这个功能使用“中 文作为数据字段名称。', 'zh-Hans'],
+        ['但愿熬鹰 ant能被空下来.  这单ant太尬了', '但愿熬鹰ant能被空下来. 这单ant太尬了', 'zh-Hans'],
+        ['这个 ant 太尬了', '这个ant太尬了', 'en'],
     ])('仅排版回显保留原文 %#', (source, translation, target) => {
         expect(hasDistinctTargetTranslation(source!, translation, target!)).toBe(false);
     });
@@ -108,6 +110,8 @@ describe('目标语言译文排版回显', () => {
         ["这个功能使用 N'1  2’ 作为数据字段名称。", "这个功能使用 N'1 2’ 作为数据字段名称。", 'zh-Hans'],
         ["这个功能使用 N'中 文 \"内部引号\"' 作为数据字段名称。", "这个功能使用 N'中文 \"内部引号\"' 作为数据字段名称。", 'zh-Hans'],
         ["L'application est disponible pour tous et l'utilisateur peut lire le document.", "L'application est disponible pour tous et l'utilisateur peut lire le document", 'fr'],
+        ['这单 ant 太尬了', '这单 Ant 太尬了', 'en'],
+        ['这单 now here 太尬了', '这单 nowhere 太尬了', 'en'],
     ])('相似但存在实质变化或目标证据不足仍展示 %#', (source, translation, target) => {
         expect(hasDistinctTargetTranslation(source!, translation, target!)).toBe(true);
     });

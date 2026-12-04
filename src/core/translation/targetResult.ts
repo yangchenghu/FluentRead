@@ -1,7 +1,7 @@
 /**
  * @file src/core/translation/targetResult.ts
  * 文件职责：为网页翻译提供有目标语言证据的近似回显展示兜底，减少供应商只调整排版时的重复译文。
- * 主要内容：先沿用精确文本比较，再要求原文可信属于当前目标或排除语言；无引号/反引号字符时直接走纯文本排版归一并跳过字面量扫描；仅折叠中西文同义标点、引号、句尾陈述句号及汉字/假名间排版空格；相同长度反引号、正确闭合的中西文引用保护原始实值，未闭合或有歧义的引用保守展示，单个词内撇号仍按正文处理。
+ * 主要内容：先沿用精确文本比较，再要求原文可信属于当前目标或排除语言；无引号/反引号字符时直接走纯文本排版归一并跳过字面量扫描；仅折叠中西文同义标点、引号、句尾陈述句号及汉字/假名间排版空格；仅增删汉字/假名旁空格的回显无需语言证据即隐藏；相同长度反引号、正确闭合的中西文引用保护原始实值，未闭合或有歧义的引用保守展示，单个词内撇号仍按正文处理。
  * 模块边界：纯算法，不改变原文、供应商结果、缓存或请求状态；只供具有冻结目标语言的网页展示调用，不对文档编辑和写作改写套用相似度阈值。
  */
 import {shouldSkipTranslationForTarget} from '@/src/core/language/detect';
@@ -112,17 +112,27 @@ function normalizePresentationSegment(value: string): string {
     return normalizePresentationRun(value.normalize('NFC').replace(/\u200b/gu, ''));
 }
 
-function presentationComparable(value: string, matches?: readonly ProtectedLiteral[]): string {
-    if (!matches?.length) return normalizePresentationSegment(value).trim().replace(/(?<=\p{L})\.$/u, '');
+/** 只折叠空白并去掉紧邻汉字/假名的空格（盘古之白）；不动标点、大小写和 Latin/韩文词间空格。 */
+function normalizeCjkSpacingSegment(value: string): string {
+    return value.normalize('NFC').replace(/\u200b/gu, '').replace(/\s+/gu, ' ')
+        .replace(/(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]) | (?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu, '');
+}
+
+function presentationComparable(
+    value: string,
+    matches?: readonly ProtectedLiteral[],
+    normalizeSegment: (value: string) => string = normalizePresentationSegment,
+): string {
+    if (!matches?.length) return normalizeSegment(value).trim().replace(/(?<=\p{L})\.$/u, '');
     const runs: string[] = [];
     let cursor = 0;
     // 引用里的字符可能是数据或代码字面量；仅折叠引号外形，不改变内部字符。
     for (const match of matches) {
-        runs.push(normalizePresentationSegment(value.slice(cursor, match.start)));
+        runs.push(normalizeSegment(value.slice(cursor, match.start)));
         runs.push((PRESENTATION_PUNCTUATION[match.open] ?? match.open) + match.body + (PRESENTATION_PUNCTUATION[match.close] ?? match.close));
         cursor = match.end;
     }
-    runs.push(normalizePresentationSegment(value.slice(cursor)));
+    runs.push(normalizeSegment(value.slice(cursor)));
     return runs.join('').trim().replace(/(?<=\p{L})\.$/u, '');
 }
 
@@ -153,6 +163,10 @@ export function hasDistinctTargetTranslation(
         translatedMatches = translatedEvidence.matches;
     }
     if (!hasDistinctTranslation(source, translation)) return false;
+    // 仅增删汉字/假名旁空格（「熬鹰 ant」→「熬鹰ant」）不改变任何字词，即便原文语言证据不足也是排版回显。
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(source)
+        && presentationComparable(source, sourceMatches, normalizeCjkSpacingSegment)
+            === presentationComparable(translation!, translatedMatches, normalizeCjkSpacingSegment)) return false;
     if (!/\p{L}/u.test(source) || !shouldSkipTranslationForTarget(source, targetLanguage, excludedLanguages)) return true;
     return presentationComparable(source, sourceMatches) !== presentationComparable(translation!, translatedMatches);
 }

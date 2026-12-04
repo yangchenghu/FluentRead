@@ -40,6 +40,8 @@ const MIXED_SENTENCE_MIN_LETTERS = 12;
 /** 现代韩文汉字通常是 1–6 字名词，连续 8 个及以上汉字按中文句子处理。 */
 const KOREAN_MAX_HANJA_RUN = 8;
 const NATIVE_NAME_MIN_LETTERS = 8;
+/** 双侧紧贴本族字的单个小写词只需同句 4 个本族字，覆盖社交短帖中的「这单ant太尬了」。 */
+const CJK_SANDWICH_MIN_LETTERS = 4;
 // 句末标点覆盖 Latin/CJK、阿拉伯文（؟ ؛ ۔）、印度诸文字（। ॥）、希腊文问号及亚美尼亚、缅甸、高棉、吉兹文句号。
 const SENTENCE_BOUNDARY_GAP = /[.!?。！？;；:：\u061F\u061B\u06D4\u0964\u0965\u037E\u0589\u104B\u17D4\u1362\n]/u;
 const NATIVE_SENTENCE_BOUNDARY = /[.!?。！？\n\u061F\u06D4\u0964\u0965\u0589\u104B\u17D4\u1362]/u;
@@ -525,6 +527,15 @@ function analyzeEmbeddedLatin(
                 } else {
                     for (const word of run) foreignWords.add(word);
                 }
+                continue;
+            }
+
+            // 规则 3b：被中日韩本族字直接夹住的单个小写词（「这单ant太尬了」「熬鹰 ant能」）是内嵌术语，
+            // 短帖与短句不足 8 字时也接纳；仅一侧邻接、句首句尾等较弱形态仍交由规则 6 的整句门槛。
+            if (nativeGroup === 'CJK' && isConfirmedCjk && run.length === 1 && nativeBefore && nativeAfter
+                && sentenceNativeLetters >= CJK_SANDWICH_MIN_LETTERS && LOWER_TERM_PATTERN.test(first.text)
+                && !BOUNDARY_PROSE_MARKERS.has(first.text) && !hasDigitBefore && !hasEqualsAdjacent) {
+                embeddedNames.set(first, 1.5);
                 continue;
             }
 
