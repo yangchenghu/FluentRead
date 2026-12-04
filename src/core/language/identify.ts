@@ -2,7 +2,7 @@
  * @file src/core/language/identify.ts
  *
  * 文件职责：对一段待翻译文本给出与目标语言无关的语言识别结论，是全文、悬浮、标题、划词和共享翻译客户端同目标跳过判断的统一纯文本证据来源。
- * 主要内容：规范空白后生成技术标识符遮蔽副本并按文字切词；纯非 Latin 文本与纯 Latin 文本走零冗余快路径，单次计算中文汉字归属与按句切分，避免重复切词与重复正则；通过统一内嵌 Latin 分类器以整块体量加同句附着识别多行帖文、标题、非引号成对包装、表情邻接、顿号/斜杠枚举、标签/股票代码、产品变体后缀、单全大写缩写、双词全大写硬件名及已确认中日韩正文中的一至二词小写术语，同时优先保护外语句子、功能词、引文与元语言提示；中日韩使用假名/谚文/汉字规则并检查中文反证；统计文字直接复用既有切词偏移与快速功能词领先检查完成逐句异语反证；结果以规范文本为键做有界 LRU 缓存并保留最近一次精确命中快路径。
+ * 主要内容：规范空白后生成技术标识符遮蔽副本并按文字切词；纯非 Latin 文本与纯 Latin 文本走零冗余快路径，单次计算中文汉字归属与按句切分，避免重复切词与重复正则；通过统一内嵌 Latin 分类器以整块体量加同句附着识别多行帖文、标题、非引号成对包装、表情邻接、顿号/斜杠枚举、标签/股票代码、产品变体后缀、单全大写缩写、双词全大写硬件名、已确认中日韩正文中的一至二词小写术语及「TitleCase 产品名 + 小写术语」双词组合（Chrome cookie），同时优先保护外语句子、功能词、引文与元语言提示；中日韩使用假名/谚文/汉字规则并检查中文反证；统计文字直接复用既有切词偏移与快速功能词领先检查完成逐句异语反证；结果以规范文本为键做有界 LRU 缓存并保留最近一次精确命中快路径。
  * 模块边界：本文件属于 core 纯算法，不比较目标语言、不读取配置或页面 lang、不修改原文与 DOM；配置语言匹配和各功能入口语义由 detect.ts 负责。
  * 判断限制：外语角色与元语言反证在有界同子句内生效；未覆盖角色标记的非中日韩文字保留多词普通 TitleCase 保守策略；不含同句本族正文附着的独立外语行和引文一律保留翻译。
  */
@@ -631,14 +631,14 @@ function analyzeEmbeddedLatin(
             // 规则 6：已确认中日韩正文中的 1–2 词小写内嵌术语（Issue #1337、技术发布说明与日韩日常混排）。
             if (nativeGroup === 'CJK' && isConfirmedCjk && sentenceNativeLetters >= NATIVE_NAME_MIN_LETTERS
                 && !hasDigitBefore && !hasEqualsAdjacent) {
+                const cjkClauseAfter = clauseAfter
+                    || (next !== undefined && /^[ \t]*[，、；：]/u.test(afterGap))
+                    || (nextIsNative && /^(?:[ \t]*[（【)）\]】]|[ \t]+[(\[])/u.test(afterGap));
+                const cjkClauseBefore = clauseBefore
+                    || (previous !== undefined && /[，、；：][ \t]*$/u.test(beforeGap))
+                    || (prevIsNative && /[)）\]】][ \t]*$/u.test(beforeGap));
                 if (run.length === 1 && LOWER_TERM_PATTERN.test(first.text)
                     && !BOUNDARY_PROSE_MARKERS.has(first.text)) {
-                    const cjkClauseAfter = clauseAfter
-                        || (next !== undefined && /^[ \t]*[，、；：]/u.test(afterGap))
-                        || (nextIsNative && /^(?:[ \t]*[（【)）\]】]|[ \t]+[(\[])/u.test(afterGap));
-                    const cjkClauseBefore = clauseBefore
-                        || (previous !== undefined && /[，、；：][ \t]*$/u.test(beforeGap))
-                        || (prevIsNative && /[)）\]】][ \t]*$/u.test(beforeGap));
                     const sentenceStartTerm = previous === undefined && (nativeAfter || clauseAfter);
                     const sentenceEndTerm = next === undefined && nativeBefore;
                     const nonProseClauseAdj = !PROSE_IMPERATIVE_VETO.has(first.text)
@@ -667,9 +667,13 @@ function analyzeEmbeddedLatin(
                         || (nativeBefore && clauseAfter);
                     const lowercasePair = (hasTechContext || midGap.includes('-') || strongCjkEmbeddedPair)
                         && LOWER_TERM_PATTERN.test(run[0]!.text) && LOWER_TERM_PATTERN.test(run[1]!.text);
-                    if ((isSpaceOrHyphen || isTechSlash) && (anchoredHead || lowercasePair)
+                    // 普通 TitleCase 产品名 + 小写术语（Chrome cookie、Safari tab）须紧贴中文正文或句内有技术语境。
+                    const titledHeadTerm = (hasTechContext || (nativeBefore && (nativeAfter || cjkClauseAfter))
+                            || (cjkClauseBefore && nativeAfter))
+                        && TITLE_WORD_PATTERN.test(run[0]!.text) && LOWER_TERM_PATTERN.test(run[1]!.text);
+                    if ((isSpaceOrHyphen || isTechSlash) && (anchoredHead || lowercasePair || titledHeadTerm)
                         && ((nativeBefore && nativeAfter)
-                            || (nativeBefore && (clauseAfter || next === undefined))
+                            || (nativeBefore && (clauseAfter || next === undefined || (titledHeadTerm && cjkClauseAfter)))
                             || ((clauseBefore || previous === undefined) && nativeAfter))) {
                         for (const word of run) embeddedNames.set(word, 1);
                     }

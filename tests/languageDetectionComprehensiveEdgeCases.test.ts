@@ -117,6 +117,8 @@ describe('Issue #1337、中文技术文档、反引号与繁体中文召回', ()
         '绑定 Notion 账号',
         '保存到本地',
         '继续使用 Apple',
+        '偷走 Chrome cookie、登录凭据、浏览历史和 Wi-Fi 密码',
+        '马斯克刚喊话升级加密协议，六台安卓机器就被打穿了。\n\n@GCSA_COM\n  放出的实测视频显示：打开一个网页，屏幕上什么按钮都没点，Pixel、小米、红米、一加、荣耀、三星六台真机直接沦陷。\n\n先用 Chrome V8 漏洞拿到渲染进程执行权限\n偷走 Chrome cookie、登录凭据、浏览历史和 Wi-Fi 密码\n\n温馨提醒：如果有安卓手机（主要是旧机器），务必尽快把 Chrome 升到 147 以上！',
     ])('中文技术与界面文本跳过简体目标：%s', text => {
         assertSkipsSameAndExcluded(text, 'zh-Hans', 'en');
     });
