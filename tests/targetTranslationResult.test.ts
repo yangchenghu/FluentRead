@@ -54,6 +54,7 @@ describe('目标语言译文排版回显', () => {
         ['这个功能使用“中 文作为数据字段名称。', '这个功能使用“中 文作为数据字段名称。', 'zh-Hans'],
         ['但愿熬鹰 ant能被空下来.  这单ant太尬了', '但愿熬鹰ant能被空下来. 这单ant太尬了', 'zh-Hans'],
         ['这个 ant 太尬了', '这个ant太尬了', 'en'],
+        ['开单了！！！一人公司的第三笔收入了 All in Ai', '开单了！ ！ ！一人公司的第三笔收入了All in Ai', 'zh-Hans'],
     ])('仅排版回显保留原文 %#', (source, translation, target) => {
         expect(hasDistinctTargetTranslation(source!, translation, target!)).toBe(false);
     });
