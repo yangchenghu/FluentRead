@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "翻译设置",
-  "popup.settings.hint": "点击工具栏图标即可翻译或恢复当前页。"
+  "popup.settings.hint": "点击工具栏图标即可翻译或恢复当前页。",
+  "popup.service.endpoint": "服务地址",
+  "popup.service.deeplxPlaceholder": "留空使用默认公共接口",
+  "popup.service.myMemoryEmail": "联系邮箱（可选）",
+  "popup.service.myMemoryEmailPlaceholder": "填写后可提升每日额度",
+  "popup.service.deeplPlan": "API 套餐",
+  "popup.service.region": "地域",
+  "popup.service.model": "模型",
+  "popup.service.customModel": "自定义模型",
+  "popup.service.customModelPlaceholder": "输入模型名称"
 }

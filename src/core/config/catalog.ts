@@ -13,6 +13,7 @@ export {
     getCloudCredentialLabels,
     cloudVendorServices,
     referenceAiPlatformServices,
+    slimUnsupportedServices,
     customModelString,
     resolveConfiguredModel,
 } from './catalog/services';

@@ -1,7 +1,7 @@
 <!--
  @file src/app/popup/PopupApp.vue
- 文件职责：实现精简版设置页，提供源语言、目标语言、翻译服务、显示模式和专有名词配置。
- 主要内容：以品牌头部、提示条和设置卡片组织配置；源语言（含自动检测，指定后只翻译被可信识别为该语言的文本）与目标语言用原生下拉，服务与显示方式用分段选择；配置变更通过 requestConfigPatch 立即持久化并显示保存状态。专有名词面板复用既有术语库配置。翻译由工具栏图标左键切换，本页不发起页面翻译。
+ 文件职责：实现精简版设置页，提供源语言、目标语言、翻译服务及其密钥配置、显示模式和专有名词配置。
+ 主要内容：以品牌头部、提示条和设置卡片组织配置；源语言（含自动检测，指定后只翻译被可信识别为该语言的文本）与目标语言用原生下拉，翻译服务由 PopupServiceSettings 分组下拉并按服务显示必填字段，显示方式用分段选择；配置变更通过 requestConfigPatch 立即持久化并显示保存状态。专有名词面板复用既有术语库配置。翻译由工具栏图标左键切换，本页不发起页面翻译。
  模块边界：组件编排设置 UI；不实现翻译 provider、content 挂载或工具栏点击。
 -->
 <template>
@@ -51,22 +51,7 @@
             </div>
           </label>
 
-          <div class="popup-row">
-            <span>{{ t('popup.translationService') }}</span>
-            <div class="popup-segmented" role="radiogroup" :aria-label="t('popup.translationService')">
-              <label v-for="option in serviceOptions" :key="option.value" :class="{active: config.service === option.value, disabled: busy}">
-                <input
-                  type="radio"
-                  name="popup-service"
-                  :value="option.value"
-                  :checked="config.service === option.value"
-                  :disabled="busy"
-                  @change="persist({service: option.value})"
-                />
-                {{ option.label }}
-              </label>
-            </div>
-          </div>
+          <PopupServiceSettings :busy="busy" @patch="persist" />
 
           <div class="popup-row">
             <span>{{ t('popup.displayMode') }}</span>
@@ -124,14 +109,11 @@ import {countSimpleGlossaryEntries} from '@/src/core/glossary/personal';
 import {translationLanguageOptions} from '@/src/core/language/catalog';
 import {useUiI18n} from '@/src/ui/i18n';
 import PopupGlossaryPanel from './PopupGlossaryPanel.vue';
+import PopupServiceSettings from './PopupServiceSettings.vue';
 
 const {t} = useUiI18n();
 const version = process.env.VUE_APP_VERSION || '';
 const languages = translationLanguageOptions;
-const serviceOptions = [
-  {value: 'google', label: 'Google'},
-  {value: 'microsoft', label: 'Microsoft'},
-] as const;
 const displayOptions = computed(() => [
   {value: 1, label: t('popup.displayMode.translationOnly')},
   {value: 0, label: t('popup.displayMode.bilingual')},

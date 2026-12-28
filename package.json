@@ -2,7 +2,7 @@
   "name": "FluentRead-流畅阅读",
   "description": "Full-page webpage translation with free Google and Microsoft engines.",
   "private": true,
-  "version": "0.0.44.4",
+  "version": "0.0.44.5",
   "userscriptVersion": "2.0.2",
   "type": "module",
   "engines": {
@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@ctrl/tinycolor": "3.6.1",
+    "@deeplx/core": "0.3.1",
     "@noble/hashes": "1.8.0",
     "@wxt-dev/storage": "^1.0.1",
     "defuddle": "^0.19.6",
@@ -34,7 +35,8 @@
     "mathml-to-latex": "1.8.0",
     "tldts": "^7.4.19",
     "turndown": "7.2.4",
-    "webextension-polyfill": "^0.12.0"
+    "webextension-polyfill": "^0.12.0",
+    "x-fetch": "0.3.0"
   },
   "devDependencies": {
     "@types/chrome": "^0.2.0",

@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "Réglages de traduction",
-  "popup.settings.hint": "Cliquez sur l’icône de la barre d’outils pour traduire ou restaurer cette page."
+  "popup.settings.hint": "Cliquez sur l’icône de la barre d’outils pour traduire ou restaurer cette page.",
+  "popup.service.endpoint": "Point de terminaison",
+  "popup.service.deeplxPlaceholder": "Laisser vide pour utiliser le point de terminaison public par défaut",
+  "popup.service.myMemoryEmail": "E-mail de contact (facultatif)",
+  "popup.service.myMemoryEmailPlaceholder": "Renseigner un e-mail augmente le quota quotidien",
+  "popup.service.deeplPlan": "Formule d’API",
+  "popup.service.region": "Région",
+  "popup.service.model": "Modèle",
+  "popup.service.customModel": "Modèle personnalisé",
+  "popup.service.customModelPlaceholder": "Saisissez un nom de modèle"
 }

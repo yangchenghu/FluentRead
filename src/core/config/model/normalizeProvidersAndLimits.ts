@@ -9,8 +9,9 @@
 import {normalizeAiRequestTimeoutMs} from '../aiRequestTimeout';
 import {apiKeysToToken, normalizeApiKeys} from '../apiKeys';
 import {currentModelIds, defaultModels} from '../catalog/models';
+import {options} from '../catalog/options';
 import {defaultOption} from '../catalog/prompts';
-import {services} from '../catalog/services';
+import {services, slimUnsupportedServices} from '../catalog/services';
 import {normalizeCompositeTranslationProviders} from '../compositeTranslation';
 import {normalizeCustomBodyMapping} from '../customBody';
 import {isConfiguredCustomOpenAIProvider, isCustomOpenAIProviderId} from '../customOpenAI';
@@ -186,21 +187,18 @@ function normalizeServiceSelections(normalized: Config, source: Partial<Config>)
         ),
     });
 
-    if (!isSupportedTranslationService(normalized.service, normalized.customOpenAIProviders, normalized.compositeTranslationProviders)) {
+    if (!isSupportedTranslationService(normalized.service, normalized.customOpenAIProviders, normalized.compositeTranslationProviders)
+        || slimUnsupportedServices.has(normalized.service)) {
         normalized.service = defaultOption.service;
-    }
-    const slimServices = new Set([services.google, services.microsoft]);
-    if (!slimServices.has(normalized.service)) {
-        normalized.service = services.google;
     }
     const disabledServices = new Set(normalized.disabledTranslationServices);
     if (disabledServices.has(normalized.service)) {
-        const fallback = [services.google, services.microsoft].find((service) => !disabledServices.has(service));
+        const fallback = options.services.find(item => item.value !== 'machine' && item.value !== 'cloud' && item.value !== 'ai'
+                && !item.disabled && !slimUnsupportedServices.has(item.value) && !disabledServices.has(item.value))?.value
+            || normalized.customOpenAIProviders.find(provider => !disabledServices.has(provider.id))?.id
+            || normalized.compositeTranslationProviders.find(provider => !disabledServices.has(provider.id))?.id;
         if (fallback) normalized.service = fallback;
-        else {
-            normalized.disabledTranslationServices = normalized.disabledTranslationServices.filter((service) => service !== services.google);
-            normalized.service = services.google;
-        }
+        else normalized.disabledTranslationServices = normalized.disabledTranslationServices.filter(service => service !== normalized.service);
     }
 
     if (!isSupportedTranslationService(normalized.documentService, normalized.customOpenAIProviders, normalized.compositeTranslationProviders)) {

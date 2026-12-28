@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "Настройки перевода",
-  "popup.settings.hint": "Нажмите значок на панели, чтобы перевести страницу или вернуть оригинал."
+  "popup.settings.hint": "Нажмите значок на панели, чтобы перевести страницу или вернуть оригинал.",
+  "popup.service.endpoint": "Адрес сервиса",
+  "popup.service.deeplxPlaceholder": "Оставьте пустым, чтобы использовать общедоступный адрес по умолчанию",
+  "popup.service.myMemoryEmail": "Контактный e-mail (необязательно)",
+  "popup.service.myMemoryEmailPlaceholder": "С e-mail суточный лимит выше",
+  "popup.service.deeplPlan": "Тариф API",
+  "popup.service.region": "Регион",
+  "popup.service.model": "Модель",
+  "popup.service.customModel": "Своя модель",
+  "popup.service.customModelPlaceholder": "Введите название модели"
 }

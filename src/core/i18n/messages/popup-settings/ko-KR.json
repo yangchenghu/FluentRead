@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "번역 설정",
-  "popup.settings.hint": "도구 모음 아이콘을 클릭하면 이 페이지를 번역하거나 원문으로 되돌립니다."
+  "popup.settings.hint": "도구 모음 아이콘을 클릭하면 이 페이지를 번역하거나 원문으로 되돌립니다.",
+  "popup.service.endpoint": "엔드포인트",
+  "popup.service.deeplxPlaceholder": "비워 두면 기본 공개 엔드포인트를 사용합니다",
+  "popup.service.myMemoryEmail": "연락처 이메일(선택)",
+  "popup.service.myMemoryEmailPlaceholder": "입력하면 일일 한도가 늘어납니다",
+  "popup.service.deeplPlan": "API 요금제",
+  "popup.service.region": "리전",
+  "popup.service.model": "모델",
+  "popup.service.customModel": "사용자 지정 모델",
+  "popup.service.customModelPlaceholder": "모델 이름 입력"
 }

@@ -6,7 +6,7 @@
  * 模块边界：本文件位于翻译 application service 层，负责用例编排和端口契约；不挂载页面 UI，且不应把某家供应商的网络细节扩散到 feature，具体 HTTP 协议由 providers/platform 实现。
  */
 
-import {services, servicesType} from '@/src/core/config/catalog';
+import {services, servicesType, slimUnsupportedServices} from '@/src/core/config/catalog';
 import {isNativeBatchTranslationService} from '@/src/core/config/nativeBatch';
 import {
     browserCapabilities,
@@ -14,11 +14,11 @@ import {
 } from '@/src/platform/browser/capabilities';
 
 export const BROWSER_TRANSLATOR_UNAVAILABLE_MESSAGE =
-    '当前环境无法使用浏览器内置翻译，请选择其他翻译服务。';
+    '精简版不包含浏览器内置翻译，请选择其他翻译服务。';
 export const LOCAL_TRANSLATION_UNAVAILABLE_MESSAGE =
-    '当前浏览器不支持扩展本地模型翻译；原配置会保留，请切换到其他翻译服务。';
+    '精简版不包含本地模型翻译；原配置会保留，请切换到其他翻译服务。';
 export const CHATGPT_PLAN_UNAVAILABLE_MESSAGE =
-    'ChatGPT 套餐尚未开放公开接入，请切换到其他服务；已保存的配置会保留。';
+    '精简版不包含 ChatGPT 套餐，请切换到其他服务；已保存的配置会保留。';
 
 const ARRAY_TRANSLATION_SERVICES = new Set<string>([
     services.freeTranslation,
@@ -55,12 +55,10 @@ export function supportsTranslationGlossary(
 
 export function isTranslationServiceAvailable(
     service: string,
-    capabilities: BrowserCapabilities = browserCapabilities,
+    _capabilities: BrowserCapabilities = browserCapabilities,
 ): boolean {
-    if (service === services.chromeTranslator) return capabilities.browserTranslation;
-    if (service === services.localTranslation) return capabilities.extensionDom;
-    if (service === services.chatgptPlan) return false;
-    return true;
+    // 精简版未携带离屏文档与本机助手，对应服务在任何浏览器都不可用。
+    return !slimUnsupportedServices.has(service);
 }
 
 export function getTranslationServiceUnavailableMessage(
@@ -68,20 +66,9 @@ export function getTranslationServiceUnavailableMessage(
     capabilities: BrowserCapabilities = browserCapabilities,
 ): string | null {
     if (isTranslationServiceAvailable(service, capabilities)) return null;
-    if (service === services.chatgptPlan) return capabilities.browser === 'userscript'
-        ? 'ChatGPT 套餐暂不可用；脚本版不支持此服务，请切换到其他翻译服务。'
-        : CHATGPT_PLAN_UNAVAILABLE_MESSAGE;
+    if (service === services.chatgptPlan) return CHATGPT_PLAN_UNAVAILABLE_MESSAGE;
     if (service === services.localTranslation) return LOCAL_TRANSLATION_UNAVAILABLE_MESSAGE;
-    switch (capabilities.browser) {
-        case 'chrome':
-            return '当前 Chrome 未开放内置翻译接口。请使用桌面版 Chrome 138 或更新版本，并检查浏览器管理策略。';
-        case 'edge':
-            return '当前 Edge 未开放内置翻译接口。请使用桌面版 Edge 148 或更新版本，并检查浏览器管理策略。';
-        case 'firefox':
-            return 'Firefox 的本地翻译可从浏览器菜单使用，扩展暂无法调用。若要在 FluentRead 中离线翻译，请选择「本地模型翻译」。';
-        default:
-            return BROWSER_TRANSLATOR_UNAVAILABLE_MESSAGE;
-    }
+    return BROWSER_TRANSLATOR_UNAVAILABLE_MESSAGE;
 }
 
 export function filterAvailableTranslationServices<TOption extends {readonly value: string}>(

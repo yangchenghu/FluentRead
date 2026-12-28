@@ -199,6 +199,38 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .popup-row select:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fr-color-brand) 38%, var(--popup-line)); }
 .popup-row select:disabled { cursor: not-allowed; opacity: .55; }
 
+.popup-service-note {
+  color: var(--popup-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.popup-service-fields { gap: 9px; }
+.popup-service-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.popup-service-fields label > span {
+  color: var(--popup-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.popup-service-fields input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--popup-line);
+  border-radius: 8px;
+  color: var(--popup-ink);
+  background: var(--popup-soft);
+  font-size: 12.5px;
+}
+.popup-service-fields input:hover:not(:disabled) { border-color: color-mix(in srgb, var(--fr-color-brand) 30%, var(--popup-line)); }
+.popup-service-fields input:focus { border-color: var(--popup-brand-strong); }
+.popup-service-fields input:disabled { cursor: not-allowed; opacity: .55; }
+.popup-service-fields input::placeholder { color: var(--popup-muted); opacity: .8; }
+
 .popup-segmented {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -604,7 +636,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .popup-glossary-open,
   .popup-glossary-back,
   .popup-glossary-add,
-  .popup-glossary-fields input {
+  .popup-glossary-fields input,
+  .popup-service-fields input {
     min-height: 44px;
   }
   .popup-glossary-delete { height: 44px; }

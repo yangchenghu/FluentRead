@@ -2,7 +2,7 @@
  * @file src/core/config/catalog/services.ts
  *
  * 文件职责：定义 FluentRead 所有内置翻译服务的稳定标识、云厂商凭据标签、分组列表以及模型配置解析纯函数。
- * 主要内容：导出 services、cloudCredentialLabels、CloudCredentialLabels、getCloudCredentialLabels、cloudVendorServices、referenceAiPlatformServices、customModelString 与 resolveConfiguredModel，为配置、协议与界面提供零外部依赖的基础目录事实。
+ * 主要内容：导出 services、cloudCredentialLabels、CloudCredentialLabels、getCloudCredentialLabels、cloudVendorServices、referenceAiPlatformServices、slimUnsupportedServices、customModelString 与 resolveConfiguredModel，为配置、协议与界面提供零外部依赖的基础目录事实。
  * 模块边界：本文件属于 core 配置目录底层叶子模块，不依赖任何其他业务或配置子模块；服务类型判定、地域白名单、模型列表和下拉选项分别由同目录其他子模块派生。
  */
 
@@ -112,6 +112,13 @@ export const referenceAiPlatformServices = Object.freeze([
     services.cloudgpu,
     services.cheaperinference,
     services.cheapaimodel,
+]);
+
+/** 精简版未携带离屏文档与本机助手，这些服务不可选择，旧配置归一到默认服务。 */
+export const slimUnsupportedServices: ReadonlySet<string> = new Set([
+    services.chromeTranslator,
+    services.localTranslation,
+    services.chatgptPlan,
 ]);
 
 export const customModelString = '自定义模型' as const;

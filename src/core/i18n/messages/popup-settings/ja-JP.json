@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "翻訳設定",
-  "popup.settings.hint": "ツールバーのアイコンをクリックすると、このページを翻訳または原文に戻します。"
+  "popup.settings.hint": "ツールバーのアイコンをクリックすると、このページを翻訳または原文に戻します。",
+  "popup.service.endpoint": "エンドポイント",
+  "popup.service.deeplxPlaceholder": "空欄の場合は既定の公開エンドポイントを使用します",
+  "popup.service.myMemoryEmail": "連絡先メール（任意）",
+  "popup.service.myMemoryEmailPlaceholder": "入力すると1日の上限が増えます",
+  "popup.service.deeplPlan": "API プラン",
+  "popup.service.region": "リージョン",
+  "popup.service.model": "モデル",
+  "popup.service.customModel": "カスタムモデル",
+  "popup.service.customModelPlaceholder": "モデル名を入力"
 }

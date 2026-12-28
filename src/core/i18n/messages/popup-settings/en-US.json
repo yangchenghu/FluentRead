@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "Translation settings",
-  "popup.settings.hint": "Click the toolbar icon to translate or restore this page."
+  "popup.settings.hint": "Click the toolbar icon to translate or restore this page.",
+  "popup.service.endpoint": "Endpoint",
+  "popup.service.deeplxPlaceholder": "Leave blank to use the default public endpoint",
+  "popup.service.myMemoryEmail": "Contact email (optional)",
+  "popup.service.myMemoryEmailPlaceholder": "Adding an email raises the daily quota",
+  "popup.service.deeplPlan": "API plan",
+  "popup.service.region": "Region",
+  "popup.service.model": "Model",
+  "popup.service.customModel": "Custom model",
+  "popup.service.customModelPlaceholder": "Enter a model name"
 }

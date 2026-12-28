@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "Ajustes de traducción",
-  "popup.settings.hint": "Haz clic en el icono de la barra para traducir o restaurar esta página."
+  "popup.settings.hint": "Haz clic en el icono de la barra para traducir o restaurar esta página.",
+  "popup.service.endpoint": "Endpoint",
+  "popup.service.deeplxPlaceholder": "Déjalo vacío para usar el endpoint público predeterminado",
+  "popup.service.myMemoryEmail": "Correo de contacto (opcional)",
+  "popup.service.myMemoryEmailPlaceholder": "Añadir un correo aumenta la cuota diaria",
+  "popup.service.deeplPlan": "Plan de API",
+  "popup.service.region": "Región",
+  "popup.service.model": "Modelo",
+  "popup.service.customModel": "Modelo personalizado",
+  "popup.service.customModelPlaceholder": "Escribe el nombre del modelo"
 }

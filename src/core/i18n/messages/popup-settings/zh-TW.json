@@ -1,4 +1,13 @@
 {
   "popup.settings.title": "翻譯設定",
-  "popup.settings.hint": "點一下工具列圖示即可翻譯或還原目前頁面。"
+  "popup.settings.hint": "點一下工具列圖示即可翻譯或還原目前頁面。",
+  "popup.service.endpoint": "服務位址",
+  "popup.service.deeplxPlaceholder": "留空則使用預設公共介面",
+  "popup.service.myMemoryEmail": "聯絡信箱（選填）",
+  "popup.service.myMemoryEmailPlaceholder": "填寫後可提高每日額度",
+  "popup.service.deeplPlan": "API 方案",
+  "popup.service.region": "地區",
+  "popup.service.model": "模型",
+  "popup.service.customModel": "自訂模型",
+  "popup.service.customModelPlaceholder": "輸入模型名稱"
 }

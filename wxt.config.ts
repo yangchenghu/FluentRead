@@ -3,6 +3,7 @@ import {resolve} from 'path';
 import vue from '@vitejs/plugin-vue';
 import type {PluginOption} from 'vite';
 import {defineConfig, type ConfigEnv, type UserManifest} from 'wxt';
+import {createDeepLXRuntimeBuildPlugin} from './scripts/testing/deeplx-runtime-build';
 import {defuddleEntityBuildPlugin} from './scripts/testing/defuddle-entity-build';
 import {extensionCspBuildPlugin} from './scripts/testing/extension-csp-build';
 import {checkExtensionSize} from './scripts/testing/extension-size-budget';
@@ -107,6 +108,7 @@ function getBuildStaticSetup() {
     if (!cachedBuildStaticSetup) {
         cachedBuildStaticSetup = {
             plugins: [
+                createDeepLXRuntimeBuildPlugin(__dirname),
                 extensionCspBuildPlugin(),
                 defuddleEntityBuildPlugin(),
                 francRuntimeBuildPlugin(),
